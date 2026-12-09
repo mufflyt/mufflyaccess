@@ -24,6 +24,8 @@ Promoted verbatim from isochrones (\code{R/join_standards.R}) so \code{twostep},
 via leading-zero loss or 32-bit overflow.
 }
 \details{
+Drops a trailing all-zero float fraction (\code{"1003038688.0"}, as exported by
+pandas/Excel); rejects a decimal with a non-zero fraction (\code{"1003.038688"}).
 Strips whitespace/\code{-}/\code{.} separators; rejects scientific notation, embedded
 letters, non-digit-only values, and values with more than 10 digits; then
 left-zero-pads to 10 and validates \verb{^[0-9]\{10\}$}. Rejected and NA/empty inputs

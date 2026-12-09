@@ -45,3 +45,15 @@ test_that("NULL returns empty character; non-atomic errors", {
   expect_identical(canon_npi(NULL), character(0))
   expect_error(canon_npi(list(1, 2)), "atomic")
 })
+
+test_that("pandas/Excel float exports keep their NPI; decimals are rejected", {
+  expect_equal(
+    canon_npi(c("1003038688.0", "1003038688.00", " 1003038688.0 "), verbose = FALSE),
+    rep("1003038688", 3)
+  )
+  expect_true(is.na(canon_npi("1003.038688", verbose = FALSE)))
+  expect_true(is.na(canon_npi("10030386880", verbose = FALSE))) # 11-digit garbage
+  expect_true(is.na(canon_npi("1003038688.5", verbose = FALSE)))
+  expect_true(is.na(canon_npi(NA_character_, verbose = FALSE)))
+  expect_message(canon_npi("1003.038688"), "fractional number")
+})
