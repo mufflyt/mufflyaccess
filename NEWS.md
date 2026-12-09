@@ -7,9 +7,17 @@
   dropped even when the value is padded. A single `.` with a non-zero fraction
   (`"1003.038688"`) was stripped as a separator and accepted as a plausible
   10-digit NPI; it is now rejected as "fractional number". All other behaviour
-  (NA, padding, length, letters, scientific notation) is unchanged. Note: the
+  (NA, length, letters, scientific notation) is unchanged. Note: the
   `test-promoted-origin-parity` guard will report divergence from the
   isochrones copy until isochrones takes the same change.
+
+* **Fix: `canon_npi()` rejects values with fewer than 10 digits instead of
+  zero-padding them.** Every NPI is 10 digits starting with 1 or 2, so padding
+  a 9-digit value (or `"5"`, `".0"`, `"-1"`, which became `"0000000005"`,
+  `"0000000000"`, `"0000000001"`) only manufactured a wrong identifier that
+  could join to the wrong physician or to nothing. They now return `NA` with
+  the reason "too few digits". Tests that pinned the padded output
+  (`"5"`, `"123"`, `"123.0"`, `"5.00"`, `5L`) now expect `NA`.
 
 * **New: Connecticut planning-region tract support.** In 2022 Connecticut's
   eight counties (09001-09015) were replaced by nine planning regions

@@ -15,11 +15,13 @@ test_that("separators are stripped", {
   expect_equal(canon_npi("123.456.7890", verbose = FALSE), "1234567890")
 })
 
-test_that("short digit strings are left-zero-padded to 10 (no leading-zero loss)", {
-  expect_equal(canon_npi("5", verbose = FALSE), "0000000005")
-  expect_equal(canon_npi("123", verbose = FALSE), "0000000123")
-  # the numeric-coercion footgun this replaces: as.integer(1234567890) is fine,
-  # but sprintf("%.0f", 5) -> "5" (no pad); canon_npi pads correctly.
+test_that("short digit strings are rejected, not zero-padded", {
+  # This used to assert "5" -> "0000000005". Every NPI is 10 digits starting
+  # with 1 or 2, so a short value can never become valid by padding: the old
+  # expectation pinned a manufactured identifier, not a recovered one.
+  expect_true(is.na(canon_npi("5", verbose = FALSE)))
+  expect_true(is.na(canon_npi("123", verbose = FALSE)))
+  expect_message(canon_npi("123456789"), "too few digits \\(1\\)")
 })
 
 test_that("numeric input is handled without scientific-notation corruption", {

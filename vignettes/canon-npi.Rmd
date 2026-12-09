@@ -19,9 +19,9 @@ library(mufflyaccess)
 
 National Provider Identifiers are 10-digit strings, but they rarely arrive that
 way. A file saved by pandas or Excel with a numeric NPI column writes
-`1003038688.0`; a hand-typed sheet has `12-3456 7890`; a numeric column read
-into R loses leading zeros. If each project cleans these its own way, the same
-physician gets two keys and a join drops them without an error.
+`1003038688.0`; a hand-typed sheet has `12-3456 7890`. If each project cleans
+these its own way, the same physician gets two keys and a join drops them
+without an error.
 `canon_npi()` is the one normalizer every project should call before a join.
 
 ## Example
@@ -46,7 +46,9 @@ invisible(canon_npi(raw))
   spaces) is a float export, so it is dropped and the NPI kept.
 - A decimal with a non-zero fraction (`1003.038688`) is a number, not an NPI,
   and is rejected as "fractional number".
-- Short values are left-padded with zeros (`123` becomes `0000000123`).
+- Values with fewer than 10 digits (`123`) are rejected as "too few digits",
+  not zero-padded. Every NPI is 10 digits starting with 1 or 2, so padding a
+  short value would only manufacture a wrong identifier.
 
 ## Pitfalls
 

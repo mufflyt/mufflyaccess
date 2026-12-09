@@ -27,9 +27,11 @@ via leading-zero loss or 32-bit overflow.
 Drops a trailing all-zero float fraction (\code{"1003038688.0"}, as exported by
 pandas/Excel); rejects a decimal with a non-zero fraction (\code{"1003.038688"}).
 Strips whitespace/\code{-}/\code{.} separators; rejects scientific notation, embedded
-letters, non-digit-only values, and values with more than 10 digits; then
-left-zero-pads to 10 and validates \verb{^[0-9]\{10\}$}. Rejected and NA/empty inputs
-return \code{NA_character_}.
+letters, non-digit-only values, and values with more or fewer than 10
+digits, then validates \verb{^[0-9]\{10\}$}. Short values are rejected, not
+zero-padded: every NPI is 10 digits starting with 1 or 2, so padding a
+9-digit value can only manufacture a wrong identifier. Rejected and NA/empty
+inputs return \code{NA_character_}.
 }
 \examples{
 canon_npi(c("1234567893", "12-3456 7890", "abc", NA), verbose = FALSE)
