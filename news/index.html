@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mufflyaccess</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.16.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,6 +46,14 @@
       <small>Source: <a href="https://github.com/mufflyt/mufflyaccess/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.17.0" id="mufflyaccess-0170">mufflyaccess 0.17.0<a class="anchor" aria-label="anchor" href="#mufflyaccess-0170"></a></h2>
+<ul><li><p><strong>New: <code>canon_geoid(x, level)</code></strong> restores the leading zero that a GEOID loses when it passes through a numeric type (state 2, county 5, tract 11, block group 12, block 15, ZCTA 5 digits). Accepts numeric, <code>integer64</code>, factor, and character; strips whitespace and <code>".0"</code> float artifacts; returns <code>NA</code> with one warning for wrong length (never truncates), non-digits, scientific notation, or a state prefix that is not a state, DC, or territory FIPS code. Joining <code>fread()</code>-style integer GEOIDs to character GEOIDs silently drops Alabama through Connecticut (FIPS 01-09); this fixes the keys.</p></li>
+<li><p><strong>New: <code>read_geoid_csv(path, geoid_cols, level)</code></strong> reads a CSV with GEOID-like columns (names containing <code>geoid</code>, <code>fips</code>, <code>tract</code>, <code>zcta</code>) forced to character, then canonicalises them.</p></li>
+<li><p><strong>New: <code>assert_no_na_after_join(data, cols, context)</code></strong> stops when a join left <code>NA</code> in value columns. Rule: never fill <code>NA</code> with 0 after a join until the <code>NA</code> is proven to be a true zero; an unmatched key is not a zero.</p></li>
+<li><p><strong>Breaking: <code><a href="../reference/assert_tract_geoid_coverage.html">assert_tract_geoid_coverage()</a></code> errors on numeric or <code>integer64</code> key columns</strong> and on GEOIDs that are not 11 characters on either side (previously only the left side was length-checked), pointing to <code><a href="../reference/canon_geoid.html">canon_geoid()</a></code>.</p></li>
+<li><p><strong>Breaking: <code><a href="../reference/standardize_state_name.html">standardize_state_name()</a></code> returns <code>NA</code> with a warning for unrecognised values</strong> (military AA/AE/AP, freely associated states FM/MH/PW, typos) instead of a title-cased guess such as <code>"Ae"</code>. “Washington DC”, “Washington, D.C.” and “D.C.” now map to DC, and runs of spaces or underscores are collapsed (<code>"new_york"</code> is NY). The isochrones copy takes the same change in a paired PR; <code>test-promoted-origin-parity</code> fails until both merge.</p></li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.16.0" id="mufflyaccess-0160">mufflyaccess 0.16.0<a class="anchor" aria-label="anchor" href="#mufflyaccess-0160"></a></h2>
 <ul><li><p><strong>Fix: <code><a href="../reference/mc_weighted_ci.html">mc_weighted_ci()</a></code> draws populations on the log scale.</strong> Weights were drawn from <code>Normal(est, se)</code> with no lower bound, so small tracts with large ACS margins of error got negative populations and a zero-access share interval could fall below 0% (seen: 9.1%, 95% CI -51.8 to 35.2). Weights are now drawn from a lognormal moment-matched to mean <code>est</code> and SD <code>se</code> (truncating the normal at 0 was rejected: it biases noisy tracts upward and pushed a 100% boundary point outside its own interval). Tracts with <code>est = 0</code> stay at 0. For <code>stat = "zero"</code> the interval is asserted to lie in <code>[0, 100]</code>. Intervals involving noisy tracts change.</p></li>

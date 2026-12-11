@@ -42,6 +42,7 @@
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/accessibility_stats.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/acs_year_of.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/annual_trend.html</loc></url>
+<url><loc>https://mufflyt.github.io/mufflyaccess/reference/assert_no_na_after_join.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/assert_one_site_per_provider_year.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/assert_tract_geoid_coverage.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/assert_travel_time_eligible.html</loc></url>
@@ -50,6 +51,7 @@
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/calculate_rural_metro_comparison.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/calculate_state_vulnerability.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/calculate_two_prop_test.html</loc></url>
+<url><loc>https://mufflyt.github.io/mufflyaccess/reference/canon_geoid.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/canon_npi.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/cesarean_rate_for_year.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/cohort_vaginal_exposure.html</loc></url>
@@ -75,6 +77,7 @@
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/pfd_prevalence.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/pfd_prevalence_acs_bands.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/read_abog_refresh.html</loc></url>
+<url><loc>https://mufflyt.github.io/mufflyaccess/reference/read_geoid_csv.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/read_urps_demand_params.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/read_urps_projection.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/rurality_from_ruca.html</loc></url>

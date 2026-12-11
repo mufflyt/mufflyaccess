@@ -21,7 +21,7 @@ sees."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">mufflyaccess</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.16.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -108,7 +108,11 @@ sees.</p>
 
 
 <dt id="arg-context">context<a class="anchor" aria-label="anchor" href="#arg-context"></a></dt>
-<dd><p>Label for error messages.</p></dd>
+<dd><p>Label for error messages.
+Both GEOID columns must be character (or factor) and exactly 11
+characters. A numeric or <code>integer64</code> column, or a GEOID of any other length
+on either side, is an error pointing to <code><a href="canon_geoid.html">canon_geoid()</a></code>: a numeric GEOID has
+already lost the leading zero of states 01-09.</p></dd>
 
 </dl></div>
     <div class="section level2">

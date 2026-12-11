@@ -1,5 +1,43 @@
 # Changelog
 
+## mufflyaccess 0.17.0
+
+- **New: `canon_geoid(x, level)`** restores the leading zero that a
+  GEOID loses when it passes through a numeric type (state 2, county 5,
+  tract 11, block group 12, block 15, ZCTA 5 digits). Accepts numeric,
+  `integer64`, factor, and character; strips whitespace and `".0"` float
+  artifacts; returns `NA` with one warning for wrong length (never
+  truncates), non-digits, scientific notation, or a state prefix that is
+  not a state, DC, or territory FIPS code. Joining `fread()`-style
+  integer GEOIDs to character GEOIDs silently drops Alabama through
+  Connecticut (FIPS 01-09); this fixes the keys.
+
+- **New: `read_geoid_csv(path, geoid_cols, level)`** reads a CSV with
+  GEOID-like columns (names containing `geoid`, `fips`, `tract`, `zcta`)
+  forced to character, then canonicalises them.
+
+- **New: `assert_no_na_after_join(data, cols, context)`** stops when a
+  join left `NA` in value columns. Rule: never fill `NA` with 0 after a
+  join until the `NA` is proven to be a true zero; an unmatched key is
+  not a zero.
+
+- **Breaking:
+  [`assert_tract_geoid_coverage()`](https://mufflyt.github.io/mufflyaccess/reference/assert_tract_geoid_coverage.md)
+  errors on numeric or `integer64` key columns** and on GEOIDs that are
+  not 11 characters on either side (previously only the left side was
+  length-checked), pointing to
+  [`canon_geoid()`](https://mufflyt.github.io/mufflyaccess/reference/canon_geoid.md).
+
+- **Breaking:
+  [`standardize_state_name()`](https://mufflyt.github.io/mufflyaccess/reference/standardize_state_name.md)
+  returns `NA` with a warning for unrecognised values** (military
+  AA/AE/AP, freely associated states FM/MH/PW, typos) instead of a
+  title-cased guess such as `"Ae"`. “Washington DC”, “Washington, D.C.”
+  and “D.C.” now map to DC, and runs of spaces or underscores are
+  collapsed (`"new_york"` is NY). The isochrones copy takes the same
+  change in a paired PR; `test-promoted-origin-parity` fails until both
+  merge.
+
 ## mufflyaccess 0.16.0
 
 - **Fix:

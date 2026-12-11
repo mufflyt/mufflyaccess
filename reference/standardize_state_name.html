@@ -13,7 +13,7 @@ and the five territories (PR, GU, VI, AS, MP) in either direction."></head><body
 
     <a class="navbar-brand me-2" href="../index.html">mufflyaccess</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.16.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,7 +71,7 @@ and the five territories (PR, GU, VI, AS, MP) in either direction.</p>
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
 <dd><p>Character vector of raw state values (full names, codes, or
-underscored names, any case).</p></dd>
+underscored names, any case, surrounding whitespace ignored).</p></dd>
 
 
 <dt id="arg-output">output<a class="anchor" aria-label="anchor" href="#arg-output"></a></dt>
@@ -81,15 +81,17 @@ underscored names, any case).</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Character vector: canonical name or code; unmapped values fall back to
-title case (for <code>"name"</code>) or <code>NA_character_</code> (for <code>"abbr"</code>).</p>
+    <p>Unnamed character vector the length of <code>x</code>: canonical name or code;
+<code>NA_character_</code> for <code>NA</code>, empty, or unrecognised input.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The output is byte-identical to the isochrones original; only two isochrones-
-specific SIDE EFFECTS were dropped (an unconditional <code>[INFO]</code> print and an
-audible <code>beep</code>), which have no place in a shared library and do not affect the
-returned value.</p>
+    <p>The logic matches the isochrones original (checked by
+<code>test-promoted-origin-parity.R</code>); only two isochrones-specific SIDE EFFECTS
+were dropped (an unconditional <code>[INFO]</code> print and an audible <code>beep</code>).</p>
+<p>Unknown values (military codes AA/AE/AP, freely associated states FM/MH/PW,
+typos) return <code>NA_character_</code> with one warning listing them, never a
+title-cased guess. "Washington DC", "Washington, D.C." and "D.C." map to DC.</p>
     </div>
 
     <div class="section level2">

@@ -45,7 +45,11 @@ assert_tract_geoid_coverage(
 
 - context:
 
-  Label for error messages.
+  Label for error messages. Both GEOID columns must be character (or
+  factor) and exactly 11 characters. A numeric or `integer64` column, or
+  a GEOID of any other length on either side, is an error pointing to
+  [`canon_geoid()`](https://mufflyt.github.io/mufflyaccess/reference/canon_geoid.md):
+  a numeric GEOID has already lost the leading zero of states 01-09.
 
 ## Value
 

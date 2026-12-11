@@ -645,6 +645,9 @@ Rscript data-raw/check_readme_constants.R   # README vs installed package
   : OLS temporal trend of an annual series (95% t-interval on the
   slope).
 
+- [`assert_no_na_after_join()`](https://mufflyt.github.io/mufflyaccess/reference/assert_no_na_after_join.md)
+  : Stop when a join left NA in value columns
+
 - [`assert_one_site_per_provider_year()`](https://mufflyt.github.io/mufflyaccess/reference/assert_one_site_per_provider_year.md)
   : Assert that each provider is counted at one site per year
 
@@ -670,6 +673,9 @@ Rscript data-raw/check_readme_constants.R   # README vs installed package
 
 - [`calculate_two_prop_test()`](https://mufflyt.github.io/mufflyaccess/reference/calculate_two_prop_test.md)
   : Two-proportion test with a small-sample guard
+
+- [`canon_geoid()`](https://mufflyt.github.io/mufflyaccess/reference/canon_geoid.md)
+  : Canonicalise Census GEOIDs to zero-padded character
 
 - [`canon_npi()`](https://mufflyt.github.io/mufflyaccess/reference/canon_npi.md)
   : Canonicalize NPI identifiers to 10-digit strings (SSOT)
@@ -755,6 +761,9 @@ Rscript data-raw/check_readme_constants.R   # README vs installed package
 
 - [`read_abog_refresh()`](https://mufflyt.github.io/mufflyaccess/reference/read_abog_refresh.md)
   : Read the ABOG certification registry refresh
+
+- [`read_geoid_csv()`](https://mufflyt.github.io/mufflyaccess/reference/read_geoid_csv.md)
+  : Read a CSV without losing GEOID leading zeros
 
 - [`read_urps_demand_params()`](https://mufflyt.github.io/mufflyaccess/reference/read_urps_demand_params.md)
   : Read a fitted URPS demand-model parameter artifact

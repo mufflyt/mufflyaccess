@@ -17,7 +17,7 @@ standardize_state_name(x, output = c("name", "abbr"))
 - x:
 
   Character vector of raw state values (full names, codes, or
-  underscored names, any case).
+  underscored names, any case, surrounding whitespace ignored).
 
 - output:
 
@@ -26,15 +26,20 @@ standardize_state_name(x, output = c("name", "abbr"))
 
 ## Value
 
-Character vector: canonical name or code; unmapped values fall back to
-title case (for `"name"`) or `NA_character_` (for `"abbr"`).
+Unnamed character vector the length of `x`: canonical name or code;
+`NA_character_` for `NA`, empty, or unrecognised input.
 
 ## Details
 
-The output is byte-identical to the isochrones original; only two
-isochrones- specific SIDE EFFECTS were dropped (an unconditional
-`[INFO]` print and an audible `beep`), which have no place in a shared
-library and do not affect the returned value.
+The logic matches the isochrones original (checked by
+`test-promoted-origin-parity.R`); only two isochrones-specific SIDE
+EFFECTS were dropped (an unconditional `[INFO]` print and an audible
+`beep`).
+
+Unknown values (military codes AA/AE/AP, freely associated states
+FM/MH/PW, typos) return `NA_character_` with one warning listing them,
+never a title-cased guess. "Washington DC", "Washington, D.C." and
+"D.C." map to DC.
 
 ## Examples
 
