@@ -137,8 +137,10 @@ assert_tract_geoid_coverage <- function(left, right, left_col = "tract_geoid",
            call. = FALSE)
     }
   }
-  l <- as.character(left[[left_col]]); l <- unique(l[!is.na(l) & nzchar(l)])
-  r <- as.character(right[[right_col]]); r <- r[!is.na(r) & nzchar(r)]
+  l <- as.character(left[[left_col]])
+  l <- unique(l[!is.na(l) & nzchar(l)])
+  r <- as.character(right[[right_col]])
+  r <- r[!is.na(r) & nzchar(r)]
   if (!length(l)) stop(context, ": left side has no non-empty ", left_col, " values.", call. = FALSE)
 
   bad_len <- setdiff(unique(nchar(l)), 11L)

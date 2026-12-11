@@ -47,3 +47,9 @@ test_that("fingerprint_files hashes content, is order-independent, NA when absen
   expect_false(identical(h_ab, fingerprint_files(c(f1, f2)))) # content-sensitive
   expect_true(is.na(fingerprint_files(file.path(d, "nope.R")))) # absent -> NA
 })
+
+test_that("standardize_state_name() maps every Virgin Islands spelling to VI", {
+  vi <- c("U.S. Virgin Islands", "US Virgin Islands", "U S Virgin Islands",
+          "Virgin Islands", "virgin islands")
+  expect_equal(standardize_state_name(vi, output = "abbr"), rep("VI", length(vi)))
+})
