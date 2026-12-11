@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mufflyaccess</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.15.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.16.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,6 +46,17 @@
       <small>Source: <a href="https://github.com/mufflyt/mufflyaccess/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.16.0" id="mufflyaccess-0160">mufflyaccess 0.16.0<a class="anchor" aria-label="anchor" href="#mufflyaccess-0160"></a></h2>
+<ul><li><p><strong>Fix: <code><a href="../reference/mc_weighted_ci.html">mc_weighted_ci()</a></code> draws populations on the log scale.</strong> Weights were drawn from <code>Normal(est, se)</code> with no lower bound, so small tracts with large ACS margins of error got negative populations and a zero-access share interval could fall below 0% (seen: 9.1%, 95% CI -51.8 to 35.2). Weights are now drawn from a lognormal moment-matched to mean <code>est</code> and SD <code>se</code> (truncating the normal at 0 was rejected: it biases noisy tracts upward and pushed a 100% boundary point outside its own interval). Tracts with <code>est = 0</code> stay at 0. For <code>stat = "zero"</code> the interval is asserted to lie in <code>[0, 100]</code>. Intervals involving noisy tracts change.</p></li>
+<li><p><strong>Fix: <code><a href="../reference/calculate_two_prop_test.html">calculate_two_prop_test()</a></code> chooses its test from expected counts and labels it truthfully.</strong> When any expected 2 x 2 cell is below 5 it now runs Fisher’s exact test (<code>method = "Fisher exact"</code>) instead of a chi-squared test that warned and was ignored (0/30 vs 4/30 gave p 0.12 with a warning; Fisher gives 0.11). Otherwise <code>method</code> is <code>"chi-squared with continuity correction"</code> (previously <code>"prop.test"</code>, described as a “z-test”). Zero-total groups now return <code>"insufficient_data"</code> (that branch was unreachable behind the n guard). Counts are validated (single, non-negative, <code>x &lt;= n</code>). The <code>n &gt;= 30</code> guard is unchanged. Callers matching <code>method == "prop.test"</code> must update.</p></li>
+<li>
+<p><strong>Relabel: <code><a href="../reference/urps_projection_ci.html">urps_projection_ci()</a></code> returns a scenario uncertainty range, not a confidence interval.</strong> Its spread comes from fixed, assumed SDs on three independently drawn inputs, so it was mislabeled as a parametric-bootstrap</p>
+<ol start="101" style="list-style-type: upper-roman"><li>The output gains an <code>interval_type</code> column and attribute (<code>"scenario uncertainty range (assumed SDs)"</code>) and an <code>assumed_sd</code> attribute; function and column names are unchanged for compatibility. <code><a href="../reference/urps_ci_param_draw.html">urps_ci_param_draw()</a></code> truncates <code>entrant_scale</code> at 0. <code>URPS_PROJECTION_CI_VERSION</code> is now <code>"0.2.0"</code>.</li>
+</ol></li>
+<li><p><strong>New: <code>acs_year_of(convention = c("end", "middle"))</code>.</strong> <code>"middle"</code> assigns each ACS 5-year estimate to the middle year of its window (study year <code>Y</code> uses the release ending <code>Y + 2</code>). The default <code>"end"</code> is unchanged.</p></li>
+<li><p><strong>New: <code><a href="../reference/p_adjust_family.html">p_adjust_family()</a></code></strong> adjusts p-values within each declared family (default Holm) and returns the adjusted p and family size per row; <code>NA</code> family labels are an error.</p></li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.15.0" id="mufflyaccess-0150">mufflyaccess 0.15.0<a class="anchor" aria-label="anchor" href="#mufflyaccess-0150"></a></h2>
 <ul><li>

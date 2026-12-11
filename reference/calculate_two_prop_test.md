@@ -1,4 +1,4 @@
-# Two-proportion z-test with an n \>= 30 guard
+# Two-proportion test with a small-sample guard
 
 Refuses to test (returning `method = "descriptive_only"`) when either
 group is below `min_sample_size`, so a workforce comparison can never
@@ -29,7 +29,19 @@ calculate_two_prop_test(x1, n1, x2, n2, min_sample_size = 30)
 ## Value
 
 List with `method`, `p_value`, `p_value_formatted`, `significant`,
-`note`, and (on a real test) `test_statistic`.
+`note`, and (on a real test) `test_statistic` (`NA` for Fisher exact).
+
+## Details
+
+Above the guard the test is chosen from the 2 x 2 table's expected cell
+counts, not from n alone: when every expected count is at least 5 it
+runs [`stats::prop.test()`](https://rdrr.io/r/stats/prop.test.html)
+(Pearson chi-squared with Yates' continuity correction,
+`method = "chi-squared with continuity correction"`); otherwise the
+chi-squared approximation is unreliable and it runs
+[`stats::fisher.test()`](https://rdrr.io/r/stats/fisher.test.html)
+(`method = "Fisher exact"`). Groups with zero total return
+`method = "insufficient_data"`.
 
 ## See also
 
@@ -42,25 +54,10 @@ Other workforce statistics:
 ## Examples
 
 ``` r
-calculate_two_prop_test(12, 40, 20, 60)
-#> $method
-#> [1] "prop.test"
-#> 
-#> $p_value
-#> [1] 0.8955568
-#> 
-#> $p_value_formatted
-#> [1] "0.90"
-#> 
-#> $significant
-#> [1] FALSE
-#> 
-#> $test_statistic
-#> [1] 0.01723346
-#> 
-#> $note
-#> [1] "Two-proportion z-test"
-#> 
+calculate_two_prop_test(12, 40, 20, 60)$method # chi-squared
+#> [1] "chi-squared with continuity correction"
+calculate_two_prop_test(0, 30, 4, 30)$method # "Fisher exact"
+#> [1] "Fisher exact"
 calculate_two_prop_test(2, 5, 3, 6)$method # "descriptive_only"
 #> [1] "descriptive_only"
 ```

@@ -1,8 +1,16 @@
-# Parametric-bootstrap confidence intervals for the URPS supply projection
+# Scenario uncertainty range for the URPS supply projection
 
-Runs `B` parametric-bootstrap replicates of a user-supplied URPS
-projection function and returns per-year, per-scenario quantile bounds
-on `supply_headcount` and `supply_clinical_fte`.
+Runs `B` replicates of a user-supplied URPS projection function under
+randomly perturbed inputs and returns per-year, per-scenario quantile
+bounds on `supply_headcount` and `supply_clinical_fte`.
+
+**This is a scenario/uncertainty range, not a confidence interval.** The
+spread is driven entirely by ASSUMED standard deviations (below) on
+inputs drawn independently; it has no sampling-based coverage guarantee
+and should be reported as "range under assumed input uncertainty". The
+name keeps `ci` for compatibility. The result carries `interval_type`
+(column and attribute) and the `assumed_sd` attribute so the label and
+assumptions travel with the numbers.
 
 ## Usage
 
@@ -34,8 +42,7 @@ urps_projection_ci(
 
 - scenarios:
 
-  Character vector of registered scenario ids to bootstrap. Each must
-  pass
+  Character vector of registered scenario ids to run. Each must pass
   [`is_urps_scenario()`](https://mufflyt.github.io/mufflyaccess/reference/is_urps_scenario.md).
   Default `"baseline"`.
 
@@ -45,8 +52,7 @@ urps_projection_ci(
 
 - B:
 
-  Number of bootstrap replicates. Must be an integer `>= 10`. Default
-  `200`.
+  Number of replicates. Must be an integer `>= 10`. Default `200`.
 
 - seed:
 
@@ -72,7 +78,10 @@ urps_projection_ci(
 
 ## Value
 
-A `data.frame` with one row per `(year, scenario_id)` combination and
+A `data.frame` with one row per `(year, scenario_id)` combination,
+attributes `interval_type`
+(`"scenario uncertainty range (assumed SDs)"`) and `assumed_sd` (named
+numeric: `retirement_sigma_sd`, `entrant_cv`, `lfp_intercept_sd`), and
 columns:
 
 - year:
@@ -100,6 +109,12 @@ columns:
 
   upper quantile of `supply_clinical_fte` across replicates (at
   `probs[2]`); `NA` if all replicate FTE values are `NA`
+
+- interval_type:
+
+  the label `"scenario uncertainty range (assumed SDs)"`
+
+The `_95` suffixes are kept for compatibility; they refer to `probs`.
 
 ## Details
 

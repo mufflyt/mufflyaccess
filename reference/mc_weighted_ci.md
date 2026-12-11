@@ -1,8 +1,18 @@
-# Monte-Carlo CI for a population-weighted accessibility statistic. Redraws weights ~ Normal(est, se) B times (unbiased: point estimate lies inside its interval).
+# Monte-Carlo CI for a population-weighted accessibility statistic. Redraws each weight B times from a lognormal with mean `est` and standard deviation `se` (moment-matched: `sdlog = sqrt(log(1 + (se/est)^2))`, `meanlog = log(est) - sdlog^2 / 2`). A population cannot be negative; the former Normal(est, se) draw gave small tracts with large ACS margins of error negative weights and a zero-access share interval below 0%. The log scale was chosen over truncating a normal at 0 because it keeps each weight's mean at `est` (truncation biases noisy tracts upward) and treats an estimate of exactly 0 as 0 (the ACS reports a positive MOE for zero estimates), so a boundary point such as a 100% zero-access share stays inside its interval. For `stat = "zero"` the interval is asserted to lie within `[0, 100]`.
 
 Monte-Carlo CI for a population-weighted accessibility statistic.
-Redraws weights ~ Normal(est, se) B times (unbiased: point estimate lies
-inside its interval).
+Redraws each weight B times from a lognormal with mean `est` and
+standard deviation `se` (moment-matched:
+`sdlog = sqrt(log(1 + (se/est)^2))`,
+`meanlog = log(est) - sdlog^2 / 2`). A population cannot be negative;
+the former Normal(est, se) draw gave small tracts with large ACS margins
+of error negative weights and a zero-access share interval below 0%. The
+log scale was chosen over truncating a normal at 0 because it keeps each
+weight's mean at `est` (truncation biases noisy tracts upward) and
+treats an estimate of exactly 0 as 0 (the ACS reports a positive MOE for
+zero estimates), so a boundary point such as a 100% zero-access share
+stays inside its interval. For `stat = "zero"` the interval is asserted
+to lie within `[0, 100]`.
 
 ## Usage
 

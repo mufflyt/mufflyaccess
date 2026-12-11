@@ -1,9 +1,11 @@
-# Draw one perturbed parameter set for a bootstrap replicate
+# Draw one perturbed parameter set for an uncertainty-range replicate
 
-Samples one set of perturbation parameters from their marginal
-distributions for a single parametric-bootstrap replicate. The returned
-list is passed as the `param_draw` argument to the user-supplied
-`project_fn` in
+Samples one set of perturbation parameters from their ASSUMED marginal
+distributions for a single replicate of
+[`urps_projection_ci()`](https://mufflyt.github.io/mufflyaccess/reference/urps_projection_ci.md).
+The standard deviations are fixed assumptions, not estimates, and the
+three draws are independent. The returned list is passed as the
+`param_draw` argument to the user-supplied `project_fn` in
 [`urps_projection_ci()`](https://mufflyt.github.io/mufflyaccess/reference/urps_projection_ci.md).
 
 ## Usage
@@ -39,16 +41,18 @@ A named list with elements:
 
 - retirement_shift:
 
-  `rnorm(1, 0, retirement_sigma_sd)` — additive year shift applied to
-  the retirement-curve mu
+  `rnorm(1, 0, retirement_sigma_sd)`: additive year shift applied to the
+  retirement-curve mu
 
 - entrant_scale:
 
-  `rnorm(1, 1, entrant_cv)` — multiplicative scale applied to n_entrants
+  `max(0, rnorm(1, 1, entrant_cv))`, multiplicative scale applied to
+  n_entrants, truncated at 0 because a negative entrant count is
+  impossible
 
 - lfp_intercept_shift:
 
-  `rnorm(1, 0, 0.05)` — additive shift to the LFP logistic intercept
+  `rnorm(1, 0, 0.05)`: additive shift to the LFP logistic intercept
 
 ## See also
 

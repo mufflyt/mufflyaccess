@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mufflyaccess</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.15.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.16.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -305,7 +305,7 @@
           <code><a href="calculate_two_prop_test.html">calculate_two_prop_test()</a></code>
 
         </dt>
-        <dd>Two-proportion z-test with an n &gt;= 30 guard</dd>
+        <dd>Two-proportion test with a small-sample guard</dd>
 
         <dt>
 
@@ -438,7 +438,14 @@
           <code><a href="mc_weighted_ci.html">mc_weighted_ci()</a></code>
 
         </dt>
-        <dd>Monte-Carlo CI for a population-weighted accessibility statistic. Redraws weights ~ Normal(est, se) B times (unbiased: point estimate lies inside its interval).</dd>
+        <dd>Monte-Carlo CI for a population-weighted accessibility statistic. Redraws each weight B times from a lognormal with mean <code>est</code> and standard deviation <code>se</code> (moment-matched: <code>sdlog = sqrt(log(1 + (se/est)^2))</code>, <code>meanlog = log(est) - sdlog^2 / 2</code>). A population cannot be negative; the former Normal(est, se) draw gave small tracts with large ACS margins of error negative weights and a zero-access share interval below 0%. The log scale was chosen over truncating a normal at 0 because it keeps each weight's mean at <code>est</code> (truncation biases noisy tracts upward) and treats an estimate of exactly 0 as 0 (the ACS reports a positive MOE for zero estimates), so a boundary point such as a 100% zero-access share stays inside its interval. For <code>stat = "zero"</code> the interval is asserted to lie within <code>[0, 100]</code>.</dd>
+
+        <dt>
+
+          <code><a href="p_adjust_family.html">p_adjust_family()</a></code>
+
+        </dt>
+        <dd>Adjust p-values within declared families of tests</dd>
 
         <dt>
 
@@ -571,7 +578,7 @@
           <code><a href="urps_ci_param_draw.html">urps_ci_param_draw()</a></code>
 
         </dt>
-        <dd>Draw one perturbed parameter set for a bootstrap replicate</dd>
+        <dd>Draw one perturbed parameter set for an uncertainty-range replicate</dd>
 
         <dt>
 
@@ -802,7 +809,7 @@
           <code><a href="urps_projection_ci.html">urps_projection_ci()</a></code>
 
         </dt>
-        <dd>Parametric-bootstrap confidence intervals for the URPS supply projection</dd>
+        <dd>Scenario uncertainty range for the URPS supply projection</dd>
 
         <dt>
 
