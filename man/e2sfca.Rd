@@ -38,7 +38,7 @@ tt <- data.frame(demand_id = c("d1", "d1", "d2"), supply_id = c("s1", "s2", "s1"
 e2sfca(demand, supply, tt, catchment = c(10, 20), decay = c(1, 0.5))$access
 }
 \references{
-Luo W, Qi Y (2009) doi:10.1016/j.healthplace.2009.06.002.
+Luo W, Qi Y (2009) \doi{10.1016/j.healthplace.2009.06.002}.
 }
 \seealso{
 Other spatial access:

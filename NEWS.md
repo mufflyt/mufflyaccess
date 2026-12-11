@@ -1,4 +1,4 @@
-# mufflyaccess 0.14.0
+# mufflyaccess 0.15.0
 
 * **New: spatial-access methods** (`sf` is a new Suggests; only
   `isochrone_population()` needs it).

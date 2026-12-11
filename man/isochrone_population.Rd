@@ -37,7 +37,7 @@ spread over land only. It must share the CRS of the other inputs.}
 }
 \value{
 A data frame with one row per isochrone: an \code{isochrone} index, the
-isochrone's attribute columns, \code{population}, and, with \code{moe_col},
+attribute columns of the isochrone, \code{population}, and, with \code{moe_col},
 \code{population_moe}.
 }
 \description{
@@ -47,7 +47,7 @@ areal intersection in an equal-area projection (default EPSG:5070, CONUS
 Albers). Population is assumed uniform over a tract's (land) area. This
 replaces vertex-in-polygon rules, which count a tract as inside when some
 fraction of its boundary vertices are, and so depend on how finely the
-boundary happens to be digitised.
+boundary happens to be digitized.
 }
 \details{
 Each isochrone is allocated independently, so overlapping isochrones may

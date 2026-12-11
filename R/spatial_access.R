@@ -61,7 +61,7 @@ assert_one_site_per_provider_year <- function(data, provider_col, year_col, site
 #' Albers). Population is assumed uniform over a tract's (land) area. This
 #' replaces vertex-in-polygon rules, which count a tract as inside when some
 #' fraction of its boundary vertices are, and so depend on how finely the
-#' boundary happens to be digitised.
+#' boundary happens to be digitized.
 #'
 #' Each isochrone is allocated independently, so overlapping isochrones may
 #' both receive the same people.
@@ -84,7 +84,7 @@ assert_one_site_per_provider_year <- function(data, provider_col, year_col, site
 #'   AREAWATER). Water is erased from tracts before weighting so population is
 #'   spread over land only. It must share the CRS of the other inputs.
 #' @return A data frame with one row per isochrone: an `isochrone` index, the
-#'   isochrone's attribute columns, `population`, and, with `moe_col`,
+#'   attribute columns of the isochrone, `population`, and, with `moe_col`,
 #'   `population_moe`.
 #' @family spatial access
 #' @export
@@ -142,7 +142,7 @@ isochrone_population <- function(isochrones, tracts, pop_col, moe_col = NULL, cr
     stop(fn, "duplicate tract GEOID(s) would double-count population: ",
          paste(utils::head(dup, 5), collapse = ", "), call. = FALSE)
   }
-  if (length(unique(stats::na.omit(ct_tract_vintage_of(geoid)))) > 1L) {
+  if (length(unique(stats::na.omit(ct_tract_vintage_of(geoid)))) > 1L) { # nolint: object_usage_linter.
     stop(fn, "tracts mix pre-2022 Connecticut county GEOIDs with planning-region GEOIDs; ",
          "convert with ct_tract_to_planning_region() first.", call. = FALSE)
   }
@@ -204,7 +204,7 @@ isochrone_population <- function(isochrones, tracts, pop_col, moe_col = NULL, cr
 #' @param decay Weights for each band, in `[0, 1]` and non-increasing.
 #' @return A list: `access` (data frame `id`, `access`) and `supply_ratio`
 #'   (data frame `id`, `ratio`).
-#' @references Luo W, Qi Y (2009) doi:10.1016/j.healthplace.2009.06.002.
+#' @references Luo W, Qi Y (2009) \doi{10.1016/j.healthplace.2009.06.002}.
 #' @family spatial access
 #' @examples
 #' demand <- data.frame(id = c("d1", "d2"), population = c(100, 200))

@@ -31,6 +31,7 @@ doi
 DOIs
 enum
 env
+EPSG
 erroring
 ERS
 estimand
