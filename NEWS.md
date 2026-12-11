@@ -1,3 +1,49 @@
+# mufflyaccess 0.13.0
+
+* **Fix: `canon_npi()` keeps float-exported NPIs with surrounding whitespace
+  and rejects decimals.** `" 1003038688.0 "` (pandas/Excel float export with
+  padding) was merged into an 11-digit value and returned `NA`, silently
+  dropping the physician from joins; the trailing all-zero fraction is now
+  dropped even when the value is padded. A single `.` with a non-zero fraction
+  (`"1003.038688"`) was stripped as a separator and accepted as a plausible
+  10-digit NPI; it is now rejected as "fractional number". All other behaviour
+  (NA, length, letters, scientific notation) is unchanged. Note: the
+  `test-promoted-origin-parity` guard will report divergence from the
+  isochrones copy until isochrones takes the same change.
+
+* **Fix: `canon_npi()` rejects values with fewer than 10 digits instead of
+  zero-padding them.** Every NPI is 10 digits starting with 1 or 2, so padding
+  a 9-digit value (or `"5"`, `".0"`, `"-1"`, which became `"0000000005"`,
+  `"0000000000"`, `"0000000001"`) only manufactured a wrong identifier that
+  could join to the wrong physician or to nothing. They now return `NA` with
+  the reason "too few digits". Tests that pinned the padded output
+  (`"5"`, `"123"`, `"123.0"`, `"5.00"`, `5L`) now expect `NA`.
+
+* **New: Connecticut planning-region tract support.** In 2022 Connecticut's
+  eight counties (09001-09015) were replaced by nine planning regions
+  (09110-09190) as county equivalents. Census 2020 geocoding returns the old
+  county-based tract GEOIDs while ACS 2022+ uses the new ones, so a join drops
+  every CT row without an error.
+  - `ct_tract_crosswalk()`: the 883-row official 2020 -> 2022 CT tract GEOID
+    crosswalk, built by `data-raw/build_ct_tract_crosswalk.R` from Census
+    relationship files (provenance in `?ct_tract_crosswalk`) and shipped in
+    `inst/extdata/geo/`.
+  - `ct_tract_to_planning_region(geoid)`: converts CT 2020 GEOIDs and passes
+    every other value through unchanged (NA in, NA out).
+  - `ct_tract_vintage_of(geoid)`: sibling of `tract_vintage_of()`; returns
+    `2020L` for a county-based CT GEOID, `2022L` for a planning-region one,
+    `NA` otherwise.
+
+* **New: `assert_tract_geoid_coverage()`**, a tract GEOID vintage/coverage
+  gate promoted from the private_equity study's `gate_tract_geoid_vintage()`.
+  Besides the overall distinct-GEOID overlap check it checks coverage within
+  every state, so losing one state (CT is about 1.5% of a national sample) is
+  caught even when the overall overlap passes. Returns the per-state report
+  invisibly.
+
+* Five new vignettes, one per new or changed function. The four new exports
+  are recorded in `tests/testthat/api-surface.txt`.
+
 # mufflyaccess 0.12.0
 
 * **Fix: `canon_npi()` now rescues float-artifact NPIs (`"1003028762.0"`),

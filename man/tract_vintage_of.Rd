@@ -19,7 +19,7 @@ Census tract boundary vintage for a study year (2010 tracts <=2019, 2020 >=2020)
 tract_vintage_of(c(2019, 2020)) # 2010, 2020  (boundary break at 2020)
 }
 \seealso{
-\code{\link[=acs_year_of]{acs_year_of()}}
+\code{\link[=acs_year_of]{acs_year_of()}}; \code{\link[=ct_tract_vintage_of]{ct_tract_vintage_of()}} for the 2022 Connecticut GEOID relabel
 
 Other accessibility-disparity statistics:
 \code{\link[=acs_year_of]{acs_year_of()}},

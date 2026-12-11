@@ -1,0 +1,57 @@
+---
+title: "The Connecticut tract crosswalk: ct_tract_crosswalk()"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{The Connecticut tract crosswalk: ct_tract_crosswalk()}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+```{r setup}
+library(mufflyaccess)
+```
+
+## The problem
+
+In 2022 the Census Bureau replaced Connecticut's eight counties with nine
+planning regions as county equivalents. Tract boundaries did not move and the
+6-digit tract code did not change, but the county part of every CT tract GEOID
+did. Census 2020 geocoding returns the old GEOIDs; ACS 2022 and later use the
+new ones. `ct_tract_crosswalk()` is the official pairing, shipped with the
+package so no network access is needed.
+
+## Example
+
+```{r}
+cw <- ct_tract_crosswalk()
+nrow(cw)
+head(cw)
+```
+
+How the eight old counties spread across the nine planning regions:
+
+```{r}
+table(old = substr(cw$tract_geoid_2020, 1, 5),
+      region = substr(cw$tract_geoid_2022, 1, 5))
+```
+
+## Reading the output
+
+One row per 2020 Connecticut tract (883). `tract_geoid_2020` uses the old
+county codes (09001 to 09015, odd numbers); `tract_geoid_2022` uses the
+planning-region codes (09110 to 09190). The last six digits are identical in
+both columns.
+
+## Pitfalls
+
+- An old county does not map to a single planning region (the table above shows
+  most counties split), so you cannot convert by rewriting the county code.
+  Look up each tract.
+- The 2022 water tract `09120990000` (Long Island Sound) has no 2020
+  counterpart, so it is not in the table.
+- The table was built by `data-raw/build_ct_tract_crosswalk.R` from Census
+  relationship files; its provenance is in `?ct_tract_crosswalk`.

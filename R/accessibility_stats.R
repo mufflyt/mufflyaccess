@@ -74,7 +74,7 @@ rurality_from_ruca <- function(code) {
 #' @param year integer-coercible study year(s).
 #' @return integer 2010 or 2020, the tract-boundary vintage in force that year.
 #' @family accessibility-disparity statistics
-#' @seealso [acs_year_of()]
+#' @seealso [acs_year_of()]; [ct_tract_vintage_of()] for the 2022 Connecticut GEOID relabel
 #' @examples
 #' tract_vintage_of(c(2019, 2020)) # 2010, 2020  (boundary break at 2020)
 #' @export

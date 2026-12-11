@@ -16,6 +16,7 @@ ACS_MOE_Z90
 acs_year_of
 ACS2020_CONUS_FEMALE_POP
 annual_trend
+assert_tract_geoid_coverage
 assert_travel_time_eligible
 calculate_proportion_ci
 calculate_replacement_gap
@@ -31,6 +32,9 @@ compare_urps_artifacts
 completed_parity_for_cohort
 CONUS_STATE_ABBR
 CONUS_STATE_FIPS
+ct_tract_crosswalk
+ct_tract_to_planning_region
+ct_tract_vintage_of
 DENOMINATOR_CATEGORY
 fingerprint_files
 fingerprint_object

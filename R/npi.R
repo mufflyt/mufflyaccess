@@ -6,10 +6,14 @@
 #' (`sprintf("%.0f")`, `as.integer()`, `trimws()`), which silently corrupt NPIs
 #' via leading-zero loss or 32-bit overflow.
 #'
+#' Drops a trailing all-zero float fraction (`"1003038688.0"`, as exported by
+#' pandas/Excel); rejects a decimal with a non-zero fraction (`"1003.038688"`).
 #' Strips whitespace/`-`/`.` separators; rejects scientific notation, embedded
-#' letters, non-digit-only values, and values with more than 10 digits; then
-#' left-zero-pads to 10 and validates `^[0-9]{10}$`. Rejected and NA/empty inputs
-#' return `NA_character_`.
+#' letters, non-digit-only values, and values with more or fewer than 10
+#' digits, then validates `^[0-9]{10}$`. Short values are rejected, not
+#' zero-padded: every NPI is 10 digits starting with 1 or 2, so padding a
+#' 9-digit value can only manufacture a wrong identifier. Rejected and NA/empty
+#' inputs return `NA_character_`.
 #'
 #' @param x Atomic vector of raw NPI values (character or numeric).
 #' @param verbose Logical; when `TRUE` (default) emit a per-reason summary of
@@ -52,8 +56,15 @@ canon_npi <- function(x, verbose = TRUE) {
   # no fractional part, so an all-zero fraction (".0"/".00"/...) is safe to drop
   # entirely; a genuine non-zero fraction ("100302876.25") is not an NPI and
   # still falls through to the existing rejection logic unchanged.
-  float_artifact <- grepl("^[0-9]+\\.0+$", x, perl = TRUE) & !is.na(x)
-  x[float_artifact] <- stringr::str_replace(x[float_artifact], "\\.0+$", "")
+  # Surrounding whitespace is allowed (" 1003038688.0 " is still a float
+  # export). A single "." with a NON-zero fraction ("1003.038688") is a decimal
+  # number, not a dotted NPI, so it is rejected rather than having its "."
+  # stripped into a plausible 10-digit value.
+  is_fraction <- grepl("^\\s*[0-9]+\\.[0-9]*[1-9][0-9]*\\s*$", x, perl = TRUE) & !is.na(x)
+  rejection_reasons[is_fraction & is.na(rejection_reasons)] <- "fractional number"
+  x[is_fraction] <- NA_character_
+  float_artifact <- grepl("^\\s*[0-9]+\\.0+\\s*$", x, perl = TRUE) & !is.na(x)
+  x[float_artifact] <- stringr::str_replace(x[float_artifact], "\\.0+(?=\\s*$)", "")
 
   # Strip separators, then reject if letters remain
   cleaned <- stringr::str_replace_all(x, "[\\s\\-\\.]", "")
@@ -74,8 +85,12 @@ canon_npi <- function(x, verbose = TRUE) {
   rejection_reasons[too_long & is.na(rejection_reasons)] <- "too many digits"
   x[too_long] <- NA_character_
 
-  # Pad to 10 digits
-  x[!is.na(x)] <- stringr::str_pad(x[!is.na(x)], width = 10, side = "left", pad = "0")
+  # Reject if < 10 digits. Every NPI is 10 digits starting with 1 or 2, so no
+  # shorter value becomes a real NPI by zero-padding; padding manufactured a
+  # wrong identifier ("5", ".0", "-1" all became "000000000x").
+  too_short <- !is.na(x) & nchar(x) < 10
+  rejection_reasons[too_short & is.na(rejection_reasons)] <- "too few digits"
+  x[too_short] <- NA_character_
 
   # Validate final format
   bad_format <- !is.na(x) & !stringr::str_detect(x, "^[0-9]{10}$")
