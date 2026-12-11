@@ -1,4 +1,4 @@
-# mufflyaccess 0.14.0
+# mufflyaccess 0.16.0
 
 * **Fix: `mc_weighted_ci()` draws populations on the log scale.** Weights
   were drawn from `Normal(est, se)` with no lower bound, so small tracts with
@@ -23,7 +23,7 @@
 
 * **Relabel: `urps_projection_ci()` returns a scenario uncertainty range, not
   a confidence interval.** Its spread comes from fixed, assumed SDs on three
-  independently drawn inputs, so it was mislabelled as a parametric-bootstrap
+  independently drawn inputs, so it was mislabeled as a parametric-bootstrap
   CI. The output gains an `interval_type` column and attribute
   (`"scenario uncertainty range (assumed SDs)"`) and an `assumed_sd`
   attribute; function and column names are unchanged for compatibility.
