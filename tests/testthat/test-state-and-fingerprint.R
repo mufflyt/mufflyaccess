@@ -17,9 +17,11 @@ test_that("standardize_state_name maps names/codes/territories both directions",
 test_that("standardize_state_name unmapped fallback + case/whitespace/dot cleaning", {
   expect_equal(standardize_state_name("  colorado ", output = "abbr"), "CO")
   expect_equal(standardize_state_name("D.C.", output = "abbr"), "DC")
-  # unmapped -> title case for name, NA for abbr
-  expect_equal(standardize_state_name("atlantis", output = "name"), "Atlantis")
-  expect_true(is.na(standardize_state_name("atlantis", output = "abbr")))
+  # unmapped -> NA with a warning in both modes (was title case for "name")
+  expect_warning(out <- standardize_state_name("atlantis", output = "name"), "atlantis")
+  expect_identical(out, NA_character_)
+  expect_warning(out <- standardize_state_name("atlantis", output = "abbr"), "atlantis")
+  expect_identical(out, NA_character_)
 })
 
 test_that("standardize_state_name is pure: no message/print/side effects", {

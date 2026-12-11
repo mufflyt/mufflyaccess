@@ -243,7 +243,7 @@ test_that("bad input is refused with a specific message", {
                "lengths 10")
   expect_error(assert_tract_geoid_coverage(data.frame(tract_geoid = c("06001000001", "060010000011")), l),
                "lengths 12")
-  expect_error(assert_tract_geoid_coverage(data.frame(tract_geoid = 6001000001), l), "11 characters")
+  expect_error(assert_tract_geoid_coverage(data.frame(tract_geoid = 6001000001), l), "numeric GEOIDs.*canon_geoid")
   expect_error(assert_tract_geoid_coverage(l, l, min_overlap = 1.5), "in \\[0, 1\\]")
   expect_error(assert_tract_geoid_coverage(l, l, min_state_overlap = NA), "in \\[0, 1\\]")
   expect_error(assert_tract_geoid_coverage(l, l, min_overlap = "0.9"), "in \\[0, 1\\]")

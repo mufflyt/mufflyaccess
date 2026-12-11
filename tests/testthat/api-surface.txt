@@ -16,6 +16,7 @@ ACS_MOE_Z90
 acs_year_of
 ACS2020_CONUS_FEMALE_POP
 annual_trend
+assert_no_na_after_join
 assert_tract_geoid_coverage
 assert_travel_time_eligible
 calculate_proportion_ci
@@ -23,6 +24,7 @@ calculate_replacement_gap
 calculate_rural_metro_comparison
 calculate_state_vulnerability
 calculate_two_prop_test
+canon_geoid
 canon_npi
 CANONICAL_BANDS
 cesarean_rate_for_year
@@ -53,6 +55,7 @@ PRIMARY_ACCESS_BAND_MIN
 PRIMARY_ACCESS_BAND_SEC
 RACE_FEMALE_VARS
 read_abog_refresh
+read_geoid_csv
 read_urps_demand_params
 read_urps_projection
 RUCA_NONMETRO_MIN
