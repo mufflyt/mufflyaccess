@@ -31,6 +31,7 @@ doi
 DOIs
 enum
 env
+EPSG
 erroring
 ERS
 estimand
@@ -159,3 +160,8 @@ URPS
 validator
 vectorised
 Vectorized
+Albers
+AREAWATER
+Luo
+Qi
+E2SFCA
