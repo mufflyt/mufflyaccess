@@ -109,6 +109,11 @@ ct_tract_vintage_of <- function(geoid) {
 #' @param min_state_overlap Required fraction within each state present in
 #'   `left`. Defaults to `min_overlap`.
 #' @param context Label for error messages.
+#' Both GEOID columns must be character (or factor) and exactly 11
+#' characters. A numeric or `integer64` column, or a GEOID of any other length
+#' on either side, is an error pointing to [canon_geoid()]: a numeric GEOID has
+#' already lost the leading zero of states 01-09.
+#'
 #' @return Invisibly, a data frame with one row per state: `state_fips`,
 #'   `n_geoid` (distinct left GEOIDs), `n_matched`, `overlap`. Stops otherwise.
 #' @family connecticut tracts
@@ -137,17 +142,29 @@ assert_tract_geoid_coverage <- function(left, right, left_col = "tract_geoid",
            call. = FALSE)
     }
   }
+  for (nm in c("left", "right")) {
+    v <- get(nm)[[if (nm == "left") left_col else right_col]]
+    if (is.numeric(v) || inherits(v, "integer64")) {
+      stop(context, ": `", nm, "` GEOID column is ", class(v)[1],
+           "; numeric GEOIDs lose the leading zero of states 01-09 (AL-CT). ",
+           "Convert with canon_geoid(x, \"tract\") or read with read_geoid_csv().",
+           call. = FALSE)
+    }
+  }
   l <- as.character(left[[left_col]])
   l <- unique(l[!is.na(l) & nzchar(l)])
   r <- as.character(right[[right_col]])
   r <- r[!is.na(r) & nzchar(r)]
   if (!length(l)) stop(context, ": left side has no non-empty ", left_col, " values.", call. = FALSE)
 
-  bad_len <- setdiff(unique(nchar(l)), 11L)
-  if (length(bad_len)) {
-    stop(context, ": GEOID(s) not 11 characters (state+county+tract): lengths ",
-         paste(sort(bad_len), collapse = ", "),
-         ". A short GEOID is usually a dropped leading zero.", call. = FALSE)
+  for (side in list(list("left", l), list("right", r))) {
+    bad_len <- setdiff(unique(nchar(side[[2]])), 11L)
+    if (length(bad_len)) {
+      stop(context, ": ", side[[1]], " GEOID(s) not 11 characters (state+county+tract): lengths ",
+           paste(sort(bad_len), collapse = ", "),
+           ". A short GEOID is usually a dropped leading zero; fix with canon_geoid(x, \"tract\").",
+           call. = FALSE)
+    }
   }
 
   hit <- l %in% r

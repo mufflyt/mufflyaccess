@@ -5,17 +5,20 @@
 #' re-rolling `setNames(state.abb, state.name)` lookups. Handles the 50 states, DC,
 #' and the five territories (PR, GU, VI, AS, MP) in either direction.
 #'
-#' The output is byte-identical to the isochrones original; only two isochrones-
-#' specific SIDE EFFECTS were dropped (an unconditional `[INFO]` print and an
-#' audible `beep`), which have no place in a shared library and do not affect the
-#' returned value.
+#' The logic matches the isochrones original (checked by
+#' `test-promoted-origin-parity.R`); only two isochrones-specific SIDE EFFECTS
+#' were dropped (an unconditional `[INFO]` print and an audible `beep`).
+#'
+#' Unknown values (military codes AA/AE/AP, freely associated states FM/MH/PW,
+#' typos) return `NA_character_` with one warning listing them, never a
+#' title-cased guess. "Washington DC", "Washington, D.C." and "D.C." map to DC.
 #'
 #' @param x Character vector of raw state values (full names, codes, or
-#'   underscored names, any case).
+#'   underscored names, any case, surrounding whitespace ignored).
 #' @param output `"name"` (default) for the full name, or `"abbr"` for the
 #'   2-letter USPS code.
-#' @return Character vector: canonical name or code; unmapped values fall back to
-#'   title case (for `"name"`) or `NA_character_` (for `"abbr"`).
+#' @return Unnamed character vector the length of `x`: canonical name or code;
+#'   `NA_character_` for `NA`, empty, or unrecognised input.
 #' @examples
 #' standardize_state_name(c("colorado", "TX", "Puerto Rico"), output = "abbr")
 #' standardize_state_name(c("co", "tx"), output = "name")
@@ -55,53 +58,37 @@ standardize_state_name <- function(x, output = c("name", "abbr")) {
     abbr_all,
     toupper(gsub("[.]", "", names_all))
   )
+  # Aliases are keyed after clean(): dots and commas dropped, runs of spaces
+  # and underscores collapsed to one space, upper case.
   to_abbr <- c(to_abbr,
                "VIRGIN ISLANDS" = "VI",
-               "U S VIRGIN ISLANDS" = "VI")
+               "U S VIRGIN ISLANDS" = "VI",
+               "WASHINGTON DC" = "DC",
+               "WASHINGTON D C" = "DC",
+               "D C" = "DC")
 
   clean <- function(s) {
     s <- as.character(s)
-    s <- trimws(s)
-    s <- gsub("[.]", "", s)
+    s <- gsub("[.,]", "", s)
+    s <- gsub("[_[:space:]]+", " ", s)
+    s <- toupper(trimws(s))
     s
   }
 
-  x2 <- vapply(x, clean, character(1))
+  x2 <- unname(vapply(as.character(x), clean, character(1)))
 
-  conv <- function(val) {
-    if (base::is.na(val) || !base::nzchar(val)) {
-      return(NA_character_)
-    }
-    v_up <- toupper(val)
+  # Unknown values (military AA/AE/AP, freely associated states, typos) map to
+  # NA, never to a title-cased guess that looks like a real state downstream.
+  abbr_out <- ifelse(x2 %in% abbr_all, x2, unname(to_abbr[x2]))
+  abbr_out[is.na(x2) | !nzchar(x2)] <- NA_character_
 
-    if (output == "name") {
-      if (v_up %in% names(to_name)) {
-        return(to_name[[v_up]])
-      }
-      # fallback title case
-      return(tools::toTitleCase(tolower(val)))
-    } else {
-      # output abbr
-      if (v_up %in% abbr_all) {
-        return(v_up)
-      }
-      title <- tools::toTitleCase(tolower(val))
-      title_up <- toupper(title)
-      if (title_up %in% names(to_abbr)) {
-        return(to_abbr[[title_up]])
-      }
-      return(NA_character_)
-    }
+  bad <- !is.na(x2) & nzchar(x2) & is.na(abbr_out)
+  if (any(bad)) {
+    warning("standardize_state_name: unrecognised state value(s) returned as NA: ",
+            paste(unique(trimws(as.character(x)[bad])), collapse = ", "),
+            call. = FALSE)
   }
 
-  out_vec <- unname(vapply(x2, conv, character(1)))
-
-  # Explicit Puerto Rico fix if anything slipped
-  out_vec <- if (output == "name") {
-    unname(ifelse(toupper(x2) == "PR", "Puerto Rico", out_vec))
-  } else {
-    unname(ifelse(toupper(x2) %in% c("PUERTO RICO", "PR"), "PR", out_vec))
-  }
-
+  out_vec <- if (output == "name") unname(to_name[abbr_out]) else abbr_out
   return(unname(out_vec))
 }

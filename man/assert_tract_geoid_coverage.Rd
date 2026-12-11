@@ -25,7 +25,11 @@ assert_tract_geoid_coverage(
 \item{min_state_overlap}{Required fraction within each state present in
 \code{left}. Defaults to \code{min_overlap}.}
 
-\item{context}{Label for error messages.}
+\item{context}{Label for error messages.
+Both GEOID columns must be character (or factor) and exactly 11
+characters. A numeric or \code{integer64} column, or a GEOID of any other length
+on either side, is an error pointing to \code{\link[=canon_geoid]{canon_geoid()}}: a numeric GEOID has
+already lost the leading zero of states 01-09.}
 }
 \value{
 Invisibly, a data frame with one row per state: \code{state_fips},
