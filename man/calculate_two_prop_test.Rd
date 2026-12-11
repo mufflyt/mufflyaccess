@@ -2,7 +2,7 @@
 % Please edit documentation in R/workforce_statistics.R
 \name{calculate_two_prop_test}
 \alias{calculate_two_prop_test}
-\title{Two-proportion z-test with an n >= 30 guard}
+\title{Two-proportion test with a small-sample guard}
 \usage{
 calculate_two_prop_test(x1, n1, x2, n2, min_sample_size = 30)
 }
@@ -15,7 +15,7 @@ calculate_two_prop_test(x1, n1, x2, n2, min_sample_size = 30)
 }
 \value{
 List with \code{method}, \code{p_value}, \code{p_value_formatted}, \code{significant},
-\code{note}, and (on a real test) \code{test_statistic}.
+\code{note}, and (on a real test) \code{test_statistic} (\code{NA} for Fisher exact).
 }
 \description{
 Refuses to test (returning \code{method = "descriptive_only"}) when either group
@@ -24,8 +24,18 @@ significant p-value off a handful of physicians. The refusal is a value in
 the result rather than a warning, so a caller that ignores it still cannot
 read a p-value that does not exist.
 }
+\details{
+Above the guard the test is chosen from the 2 x 2 table's expected cell
+counts, not from n alone: when every expected count is at least 5 it runs
+\code{\link[stats:prop.test]{stats::prop.test()}} (Pearson chi-squared with Yates' continuity
+correction, \code{method = "chi-squared with continuity correction"}); otherwise
+the chi-squared approximation is unreliable and it runs
+\code{\link[stats:fisher.test]{stats::fisher.test()}} (\code{method = "Fisher exact"}). Groups with zero total
+return \code{method = "insufficient_data"}.
+}
 \examples{
-calculate_two_prop_test(12, 40, 20, 60)
+calculate_two_prop_test(12, 40, 20, 60)$method # chi-squared
+calculate_two_prop_test(0, 30, 4, 30)$method # "Fisher exact"
 calculate_two_prop_test(2, 5, 3, 6)$method # "descriptive_only"
 }
 \seealso{

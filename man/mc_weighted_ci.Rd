@@ -3,7 +3,17 @@
 \name{mc_weighted_ci}
 \alias{mc_weighted_ci}
 \title{Monte-Carlo CI for a population-weighted accessibility statistic.
-Redraws weights ~ Normal(est, se) B times (unbiased: point estimate lies inside its interval).}
+Redraws each weight B times from a lognormal with mean \code{est} and standard
+deviation \code{se} (moment-matched: \code{sdlog = sqrt(log(1 + (se/est)^2))},
+\code{meanlog = log(est) - sdlog^2 / 2}). A population cannot be negative; the
+former Normal(est, se) draw gave small tracts with large ACS margins of
+error negative weights and a zero-access share interval below 0\%. The log
+scale was chosen over truncating a normal at 0 because it keeps each
+weight's mean at \code{est} (truncation biases noisy tracts upward) and treats
+an estimate of exactly 0 as 0 (the ACS reports a positive MOE for zero
+estimates), so a boundary point such as a 100\% zero-access share stays
+inside its interval. For \code{stat = "zero"} the interval is asserted to lie
+within \verb{[0, 100]}.}
 \usage{
 mc_weighted_ci(
   access,
@@ -35,7 +45,17 @@ named numeric c(point, lo, hi).
 }
 \description{
 Monte-Carlo CI for a population-weighted accessibility statistic.
-Redraws weights ~ Normal(est, se) B times (unbiased: point estimate lies inside its interval).
+Redraws each weight B times from a lognormal with mean \code{est} and standard
+deviation \code{se} (moment-matched: \code{sdlog = sqrt(log(1 + (se/est)^2))},
+\code{meanlog = log(est) - sdlog^2 / 2}). A population cannot be negative; the
+former Normal(est, se) draw gave small tracts with large ACS margins of
+error negative weights and a zero-access share interval below 0\%. The log
+scale was chosen over truncating a normal at 0 because it keeps each
+weight's mean at \code{est} (truncation biases noisy tracts upward) and treats
+an estimate of exactly 0 as 0 (the ACS reports a positive MOE for zero
+estimates), so a boundary point such as a 100\% zero-access share stays
+inside its interval. For \code{stat = "zero"} the interval is asserted to lie
+within \verb{[0, 100]}.
 }
 \examples{
 # with zero standard errors the interval collapses to the point estimate

@@ -4,19 +4,31 @@
 \alias{acs_year_of}
 \title{ACS 5-year data year for a study year (clamped to the 2013-2022 window).}
 \usage{
-acs_year_of(year)
+acs_year_of(year, convention = c("end", "middle"))
 }
 \arguments{
 \item{year}{integer-coercible study year(s).}
+
+\item{convention}{\code{"end"} (default, unchanged behaviour) or \code{"middle"}.}
 }
 \value{
 integer ACS data end-year(s), clamped to \verb{[2013, 2022]}.
 }
 \description{
-ACS 5-year data year for a study year (clamped to the 2013-2022 window).
+An ACS 5-year release labelled with end year \code{E} pools the survey years
+\code{E - 4} to \code{E}. Two conventions decide which release a study year uses:
+\describe{
+\item{\code{"end"} (default)}{the study year is the release END year, so study
+year \code{Y} uses the release ending in \code{Y} (2014-2018 for 2018).}
+\item{\code{"middle"}}{the study year is the MIDDLE year of the 5-year window
+(the convention used in Kyle Walker's tidycensus guidance), so study year
+\code{Y} uses the release ending in \code{Y + 2} (2016-2020 for 2018).}
+}
+Either way the result is clamped to the available \verb{[2013, 2022]} releases.
 }
 \examples{
 acs_year_of(c(2011, 2018, 2025)) # 2013, 2018, 2022  (clamped to the window)
+acs_year_of(c(2011, 2018, 2025), "middle") # 2013, 2020, 2022
 }
 \seealso{
 \code{\link[=tract_vintage_of]{tract_vintage_of()}}
