@@ -1,5 +1,33 @@
 # Changelog
 
+## mufflyaccess 0.15.0
+
+- **New: spatial-access methods** (`sf` is a new Suggests; only
+  [`isochrone_population()`](https://mufflyt.github.io/mufflyaccess/reference/isochrone_population.md)
+  needs it).
+  - [`assert_one_site_per_provider_year()`](https://mufflyt.github.io/mufflyaccess/reference/assert_one_site_per_provider_year.md):
+    errors, naming every offender, when a provider is counted at more
+    than one site in a year. Two-step floating catchment supply assumes
+    one site per provider-year; a second site silently doubles that
+    provider’s supply.
+  - [`isochrone_population()`](https://mufflyt.github.io/mufflyaccess/reference/isochrone_population.md):
+    area-weighted allocation of tract population to isochrone polygons
+    by areal intersection in an equal-area CRS (EPSG:5070 by default),
+    replacing vertex-in-polygon rules. Optional water polygons are
+    erased first so people sit on land. Propagates ACS MOE as
+    `sqrt(sum((w * moe)^2))` (Census approximation; ignores covariance
+    and treats weights as fixed). Errors on missing or mismatched input
+    CRSs, a geographic target CRS, invalid geometry, duplicate or
+    malformed GEOIDs, mixed tract vintages
+    ([`tract_vintage_of()`](https://mufflyt.github.io/mufflyaccess/reference/tract_vintage_of.md)
+    on a data-year column) and mixed Connecticut GEOID schemes.
+  - [`e2sfca()`](https://mufflyt.github.io/mufflyaccess/reference/e2sfca.md):
+    enhanced two-step floating catchment (Luo and Qi 2009) from data
+    frames plus a long travel-time table in minutes. Validates
+    non-negative times (and rejects times over 24 hours as likely
+    seconds), strictly increasing catchment bands, decay weights in \[0,
+    1\] and non-increasing, and unique ids and pairs.
+
 ## mufflyaccess 0.13.0
 
 - **Fix:

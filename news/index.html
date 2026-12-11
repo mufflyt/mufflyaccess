@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mufflyaccess</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.13.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.15.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,6 +46,18 @@
       <small>Source: <a href="https://github.com/mufflyt/mufflyaccess/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.15.0" id="mufflyaccess-0150">mufflyaccess 0.15.0<a class="anchor" aria-label="anchor" href="#mufflyaccess-0150"></a></h2>
+<ul><li>
+<strong>New: spatial-access methods</strong> (<code>sf</code> is a new Suggests; only <code><a href="../reference/isochrone_population.html">isochrone_population()</a></code> needs it).
+<ul><li>
+<code><a href="../reference/assert_one_site_per_provider_year.html">assert_one_site_per_provider_year()</a></code>: errors, naming every offender, when a provider is counted at more than one site in a year. Two-step floating catchment supply assumes one site per provider-year; a second site silently doubles that provider’s supply.</li>
+<li>
+<code><a href="../reference/isochrone_population.html">isochrone_population()</a></code>: area-weighted allocation of tract population to isochrone polygons by areal intersection in an equal-area CRS (EPSG:5070 by default), replacing vertex-in-polygon rules. Optional water polygons are erased first so people sit on land. Propagates ACS MOE as <code>sqrt(sum((w * moe)^2))</code> (Census approximation; ignores covariance and treats weights as fixed). Errors on missing or mismatched input CRSs, a geographic target CRS, invalid geometry, duplicate or malformed GEOIDs, mixed tract vintages (<code><a href="../reference/tract_vintage_of.html">tract_vintage_of()</a></code> on a data-year column) and mixed Connecticut GEOID schemes.</li>
+<li>
+<code><a href="../reference/e2sfca.html">e2sfca()</a></code>: enhanced two-step floating catchment (Luo and Qi 2009) from data frames plus a long travel-time table in minutes. Validates non-negative times (and rejects times over 24 hours as likely seconds), strictly increasing catchment bands, decay weights in [0, 1] and non-increasing, and unique ids and pairs.</li>
+</ul></li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.13.0" id="mufflyaccess-0130">mufflyaccess 0.13.0<a class="anchor" aria-label="anchor" href="#mufflyaccess-0130"></a></h2>
 <ul><li><p><strong>Fix: <code><a href="../reference/canon_npi.html">canon_npi()</a></code> keeps float-exported NPIs with surrounding whitespace and rejects decimals.</strong> <code>" 1003038688.0 "</code> (pandas/Excel float export with padding) was merged into an 11-digit value and returned <code>NA</code>, silently dropping the physician from joins; the trailing all-zero fraction is now dropped even when the value is padded. A single <code>.</code> with a non-zero fraction (<code>"1003.038688"</code>) was stripped as a separator and accepted as a plausible 10-digit NPI; it is now rejected as “fractional number”. All other behaviour (NA, length, letters, scientific notation) is unchanged. Note: the <code>test-promoted-origin-parity</code> guard will report divergence from the isochrones copy until isochrones takes the same change.</p></li>

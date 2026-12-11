@@ -617,6 +617,8 @@ Rscript data-raw/check_readme_constants.R   # README vs installed package
 - [`annual_trend()`](https://mufflyt.github.io/mufflyaccess/reference/annual_trend.md)
   : OLS temporal trend of an annual series (95% t-interval on the
   slope).
+- [`assert_one_site_per_provider_year()`](https://mufflyt.github.io/mufflyaccess/reference/assert_one_site_per_provider_year.md)
+  : Assert that each provider is counted at one site per year
 - [`assert_tract_geoid_coverage()`](https://mufflyt.github.io/mufflyaccess/reference/assert_tract_geoid_coverage.md)
   : Assert that a tract GEOID join covers every state
 - [`assert_travel_time_eligible()`](https://mufflyt.github.io/mufflyaccess/reference/assert_travel_time_eligible.md)
@@ -652,6 +654,8 @@ Rscript data-raw/check_readme_constants.R   # README vs installed package
   : Convert Connecticut 2020 tract GEOIDs to 2022 planning-region GEOIDs
 - [`ct_tract_vintage_of()`](https://mufflyt.github.io/mufflyaccess/reference/ct_tract_vintage_of.md)
   : Which Connecticut GEOID scheme a tract GEOID uses
+- [`e2sfca()`](https://mufflyt.github.io/mufflyaccess/reference/e2sfca.md)
+  : Enhanced two-step floating catchment accessibility (E2SFCA)
 - [`fingerprint_files()`](https://mufflyt.github.io/mufflyaccess/reference/fingerprint_files.md)
   : SHA-256 fingerprint of the producing source file(s)
 - [`fingerprint_object()`](https://mufflyt.github.io/mufflyaccess/reference/fingerprint_object.md)
@@ -666,6 +670,8 @@ Rscript data-raw/check_readme_constants.R   # README vs installed package
   : Return the primary access band in the requested units.
 - [`is_urps_scenario()`](https://mufflyt.github.io/mufflyaccess/reference/is_urps_scenario.md)
   : Is a value a registered scenario id? (vectorised predicate)
+- [`isochrone_population()`](https://mufflyt.github.io/mufflyaccess/reference/isochrone_population.md)
+  : Area-weighted tract population inside isochrones
 - [`mc_weighted_ci()`](https://mufflyt.github.io/mufflyaccess/reference/mc_weighted_ci.md)
   : Monte-Carlo CI for a population-weighted accessibility statistic.
   Redraws weights ~ Normal(est, se) B times (unbiased: point estimate

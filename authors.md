@@ -11,14 +11,14 @@ Source:
 [`inst/CITATION`](https://github.com/mufflyt/mufflyaccess/blob/main/inst/CITATION)
 
 Muffly T (2026). “mufflyaccess: Canonical Access, Census-Denominator,
-and Geography Constants (SSOT).” R package version 0.13.0,
+and Geography Constants (SSOT).” R package version 0.15.0,
 <https://github.com/mufflyt/mufflyaccess>.
 
     @Misc{,
       title = {mufflyaccess: Canonical Access, Census-Denominator, and Geography Constants (SSOT)},
       author = {Tyler Muffly},
       year = {2026},
-      note = {R package version 0.13.0},
+      note = {R package version 0.15.0},
       url = {https://github.com/mufflyt/mufflyaccess},
       organization = {Department of Obstetrics and Gynecology, Denver Health},
     }

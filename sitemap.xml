@@ -42,6 +42,7 @@
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/accessibility_stats.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/acs_year_of.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/annual_trend.html</loc></url>
+<url><loc>https://mufflyt.github.io/mufflyaccess/reference/assert_one_site_per_provider_year.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/assert_tract_geoid_coverage.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/assert_travel_time_eligible.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/calculate_proportion_ci.html</loc></url>
@@ -58,6 +59,7 @@
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/ct_tract_crosswalk.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/ct_tract_to_planning_region.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/ct_tract_vintage_of.html</loc></url>
+<url><loc>https://mufflyt.github.io/mufflyaccess/reference/e2sfca.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/fingerprint_files.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/fingerprint_object.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/frozen_isochrones_dir.html</loc></url>
@@ -66,6 +68,7 @@
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/get_primary_access_band.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/index.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/is_urps_scenario.html</loc></url>
+<url><loc>https://mufflyt.github.io/mufflyaccess/reference/isochrone_population.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/mc_weighted_ci.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/mufflyaccess-package.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/pfd_prevalence.html</loc></url>
