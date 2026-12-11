@@ -253,7 +253,11 @@ test_that("mc_weighted_ci treats NA standard errors as zero uncertainty (not an 
 })
 
 test_that("mc_weighted_ci narrows as the requested probability mass shrinks", {
-  g <- make_sparse_group()
+  # every tract has a positive estimate: zero-estimate tracts are held at 0 by
+  # the lognormal draw, so the sparse group alone has a zero-width interval
+  g <- make_sparse_group(n_zero = 30, n_pos = 30)
+  g$est <- g$est + 5
+  g$access[31:60] <- seq(0, 2, length.out = 30)
   wide <- mc_weighted_ci(g$access, g$est, g$se, "mean", B = 3000, seed = 11, probs = c(0.025, 0.975))
   narrow <- mc_weighted_ci(g$access, g$est, g$se, "mean", B = 3000, seed = 11, probs = c(0.25, 0.75))
   expect_gt((wide["hi"] - wide["lo"]), (narrow["hi"] - narrow["lo"]))

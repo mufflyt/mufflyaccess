@@ -73,7 +73,7 @@ calculate_proportion_ci <- function(x, n, conf_level = 0.95) {
 
 # ---- Two-proportion test with a small-sample guard -------------------------
 
-#' Two-proportion z-test with an n >= 30 guard
+#' Two-proportion test with a small-sample guard
 #'
 #' Refuses to test (returning `method = "descriptive_only"`) when either group
 #' is below `min_sample_size`, so a workforce comparison can never report a
@@ -81,27 +81,33 @@ calculate_proportion_ci <- function(x, n, conf_level = 0.95) {
 #' the result rather than a warning, so a caller that ignores it still cannot
 #' read a p-value that does not exist.
 #'
+#' Above the guard the test is chosen from the 2 x 2 table's expected cell
+#' counts, not from n alone: when every expected count is at least 5 it runs
+#' [stats::prop.test()] (Pearson chi-squared with Yates' continuity
+#' correction, `method = "chi-squared with continuity correction"`); otherwise
+#' the chi-squared approximation is unreliable and it runs
+#' [stats::fisher.test()] (`method = "Fisher exact"`). Groups with zero total
+#' return `method = "insufficient_data"`.
+#'
 #' @param x1,n1 Successes and total in group 1.
 #' @param x2,n2 Successes and total in group 2.
 #' @param min_sample_size Minimum per-group n for an inferential test.
 #' @return List with `method`, `p_value`, `p_value_formatted`, `significant`,
-#'   `note`, and (on a real test) `test_statistic`.
+#'   `note`, and (on a real test) `test_statistic` (`NA` for Fisher exact).
 #' @examples
-#' calculate_two_prop_test(12, 40, 20, 60)
+#' calculate_two_prop_test(12, 40, 20, 60)$method # chi-squared
+#' calculate_two_prop_test(0, 30, 4, 30)$method # "Fisher exact"
 #' calculate_two_prop_test(2, 5, 3, 6)$method # "descriptive_only"
 #' @family workforce statistics
 #' @export
 calculate_two_prop_test <- function(x1, n1, x2, n2, min_sample_size = 30) {
-  if (n1 < min_sample_size || n2 < min_sample_size) {
-    return(list(
-      method = "descriptive_only", p_value = NA_real_,
-      p_value_formatted = "n<30", significant = FALSE,
-      note = sprintf(
-        "Sample sizes too small for a test (n1=%d, n2=%d)",
-        as.integer(n1), as.integer(n2)
-      )
-    ))
-  }
+  stopifnot(
+    "[calculate_two_prop_test] counts must be single non-negative numbers with x <= n" =
+      all(vapply(list(x1, n1, x2, n2), function(v) {
+        is.numeric(v) && length(v) == 1L && !is.na(v) && v >= 0
+      }, logical(1))) &&
+        x1 <= n1 && x2 <= n2
+  )
   if (n1 == 0 || n2 == 0) {
     return(list(
       method = "insufficient_data", p_value = NA_real_,
@@ -109,15 +115,34 @@ calculate_two_prop_test <- function(x1, n1, x2, n2, min_sample_size = 30) {
       note = "One or both groups have zero total"
     ))
   }
+  if (n1 < min_sample_size || n2 < min_sample_size) {
+    return(list(
+      method = "descriptive_only", p_value = NA_real_,
+      p_value_formatted = sprintf("n<%s", format(min_sample_size)), significant = FALSE,
+      note = sprintf(
+        "Sample sizes too small for a test (n1=%d, n2=%d)",
+        as.integer(n1), as.integer(n2)
+      )
+    ))
+  }
+  tab <- matrix(c(x1, n1 - x1, x2, n2 - x2), nrow = 2L, byrow = TRUE)
+  expected <- outer(rowSums(tab), colSums(tab)) / sum(tab)
+  use_fisher <- any(expected < 5)
   tryCatch(
     {
-      tr <- stats::prop.test(c(x1, x2), c(n1, n2))
+      tr <- if (use_fisher) stats::fisher.test(tab) else stats::prop.test(c(x1, x2), c(n1, n2))
       p <- tr$p.value
       fmt <- if (p < 0.001) "<0.001" else if (p < 0.01) sprintf("%.3f", p) else sprintf("%.2f", p)
+      method <- if (use_fisher) "Fisher exact" else "chi-squared with continuity correction"
       list(
-        method = "prop.test", p_value = p, p_value_formatted = fmt,
-        significant = p < 0.05, test_statistic = unname(tr$statistic),
-        note = "Two-proportion z-test"
+        method = method, p_value = p, p_value_formatted = fmt,
+        significant = p < 0.05,
+        test_statistic = if (use_fisher) NA_real_ else unname(tr$statistic),
+        note = if (use_fisher) {
+          "Fisher exact test (an expected cell count was below 5)"
+        } else {
+          "Pearson chi-squared test with Yates continuity correction"
+        }
       )
     },
     error = function(e) {
