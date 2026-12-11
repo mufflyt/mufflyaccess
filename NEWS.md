@@ -1,4 +1,4 @@
-# mufflyaccess 0.14.0
+# mufflyaccess 0.17.0
 
 * **New: `canon_geoid(x, level)`** restores the leading zero that a GEOID
   loses when it passes through a numeric type (state 2, county 5, tract 11,
@@ -29,6 +29,29 @@
   underscores are collapsed (`"new_york"` is NY). The isochrones copy takes
   the same change in a paired PR; `test-promoted-origin-parity` fails until
   both merge.
+
+# mufflyaccess 0.15.0
+
+* **New: spatial-access methods** (`sf` is a new Suggests; only
+  `isochrone_population()` needs it).
+  - `assert_one_site_per_provider_year()`: errors, naming every offender, when
+    a provider is counted at more than one site in a year. Two-step floating
+    catchment supply assumes one site per provider-year; a second site
+    silently doubles that provider's supply.
+  - `isochrone_population()`: area-weighted allocation of tract population to
+    isochrone polygons by areal intersection in an equal-area CRS (EPSG:5070
+    by default), replacing vertex-in-polygon rules. Optional water polygons
+    are erased first so people sit on land. Propagates ACS MOE as
+    `sqrt(sum((w * moe)^2))` (Census approximation; ignores covariance and
+    treats weights as fixed). Errors on missing or mismatched input CRSs, a
+    geographic target CRS, invalid geometry, duplicate or malformed GEOIDs,
+    mixed tract vintages (`tract_vintage_of()` on a data-year column) and
+    mixed Connecticut GEOID schemes.
+  - `e2sfca()`: enhanced two-step floating catchment (Luo and Qi 2009) from
+    data frames plus a long travel-time table in minutes. Validates
+    non-negative times (and rejects times over 24 hours as likely seconds),
+    strictly increasing catchment bands, decay weights in [0, 1] and
+    non-increasing, and unique ids and pairs.
 
 # mufflyaccess 0.13.0
 
