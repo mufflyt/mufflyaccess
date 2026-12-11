@@ -16,6 +16,7 @@ ACS_MOE_Z90
 acs_year_of
 ACS2020_CONUS_FEMALE_POP
 annual_trend
+assert_one_site_per_provider_year
 assert_tract_geoid_coverage
 assert_travel_time_eligible
 calculate_proportion_ci
@@ -36,6 +37,7 @@ ct_tract_crosswalk
 ct_tract_to_planning_region
 ct_tract_vintage_of
 DENOMINATOR_CATEGORY
+e2sfca
 fingerprint_files
 fingerprint_object
 frozen_isochrones_dir
@@ -43,6 +45,7 @@ frozen_isochrones_provenance
 get_canonical_bands
 get_primary_access_band
 is_urps_scenario
+isochrone_population
 mc_weighted_ci
 MOE90_TO_CI95_FACTOR
 NON_CONTIGUOUS_CODES
