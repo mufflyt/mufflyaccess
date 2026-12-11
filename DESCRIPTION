@@ -32,6 +32,7 @@ Imports:
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Suggests:
+    bit64,
     testthat (>= 3.0.0),
     checkmate,
     arrow,
