@@ -5,6 +5,12 @@
 <url><loc>https://mufflyt.github.io/mufflyaccess/CONTRIBUTING.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/LICENSE-text.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/LICENSE.html</loc></url>
+<url><loc>https://mufflyt.github.io/mufflyaccess/articles/assert-tract-geoid-coverage.html</loc></url>
+<url><loc>https://mufflyt.github.io/mufflyaccess/articles/canon-npi.html</loc></url>
+<url><loc>https://mufflyt.github.io/mufflyaccess/articles/ct-tract-crosswalk.html</loc></url>
+<url><loc>https://mufflyt.github.io/mufflyaccess/articles/ct-tract-to-planning-region.html</loc></url>
+<url><loc>https://mufflyt.github.io/mufflyaccess/articles/ct-tract-vintage-of.html</loc></url>
+<url><loc>https://mufflyt.github.io/mufflyaccess/articles/index.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/authors.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/index.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/news/index.html</loc></url>
@@ -36,6 +42,7 @@
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/accessibility_stats.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/acs_year_of.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/annual_trend.html</loc></url>
+<url><loc>https://mufflyt.github.io/mufflyaccess/reference/assert_tract_geoid_coverage.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/assert_travel_time_eligible.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/calculate_proportion_ci.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/calculate_replacement_gap.html</loc></url>
@@ -48,6 +55,9 @@
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/compare_urps_artifacts.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/completed_parity_for_cohort.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/coordinate_fitness.html</loc></url>
+<url><loc>https://mufflyt.github.io/mufflyaccess/reference/ct_tract_crosswalk.html</loc></url>
+<url><loc>https://mufflyt.github.io/mufflyaccess/reference/ct_tract_to_planning_region.html</loc></url>
+<url><loc>https://mufflyt.github.io/mufflyaccess/reference/ct_tract_vintage_of.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/fingerprint_files.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/fingerprint_object.html</loc></url>
 <url><loc>https://mufflyt.github.io/mufflyaccess/reference/frozen_isochrones_dir.html</loc></url>

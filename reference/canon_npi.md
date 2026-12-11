@@ -32,10 +32,14 @@ Character vector the same length as `x`: a 10-digit NPI or
 
 ## Details
 
-Strips whitespace/`-`/`.` separators; rejects scientific notation,
-embedded letters, non-digit-only values, and values with more than 10
-digits; then left-zero-pads to 10 and validates `^[0-9]{10}$`. Rejected
-and NA/empty inputs return `NA_character_`.
+Drops a trailing all-zero float fraction (`"1003038688.0"`, as exported
+by pandas/Excel); rejects a decimal with a non-zero fraction
+(`"1003.038688"`). Strips whitespace/`-`/`.` separators; rejects
+scientific notation, embedded letters, non-digit-only values, and values
+with more or fewer than 10 digits, then validates `^[0-9]{10}$`. Short
+values are rejected, not zero-padded: every NPI is 10 digits starting
+with 1 or 2, so padding a 9-digit value can only manufacture a wrong
+identifier. Rejected and NA/empty inputs return `NA_character_`.
 
 ## Examples
 

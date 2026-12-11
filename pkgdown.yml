@@ -1,8 +1,13 @@
 pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
-articles: {}
-last_built: 2026-11-25T22:54Z
+articles:
+  assert-tract-geoid-coverage: assert-tract-geoid-coverage.html
+  canon-npi: canon-npi.html
+  ct-tract-crosswalk: ct-tract-crosswalk.html
+  ct-tract-to-planning-region: ct-tract-to-planning-region.html
+  ct-tract-vintage-of: ct-tract-vintage-of.html
+last_built: 2026-12-11T01:31Z
 urls:
   reference: https://mufflyt.github.io/mufflyaccess/reference
   article: https://mufflyt.github.io/mufflyaccess/articles

@@ -21,7 +21,9 @@ integer 2010 or 2020, the tract-boundary vintage in force that year.
 
 ## See also
 
-[`acs_year_of()`](https://mufflyt.github.io/mufflyaccess/reference/acs_year_of.md)
+[`acs_year_of()`](https://mufflyt.github.io/mufflyaccess/reference/acs_year_of.md);
+[`ct_tract_vintage_of()`](https://mufflyt.github.io/mufflyaccess/reference/ct_tract_vintage_of.md)
+for the 2022 Connecticut GEOID relabel
 
 Other accessibility-disparity statistics:
 [`acs_year_of()`](https://mufflyt.github.io/mufflyaccess/reference/acs_year_of.md),

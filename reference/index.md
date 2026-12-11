@@ -68,6 +68,8 @@
 - [`annual_trend()`](https://mufflyt.github.io/mufflyaccess/reference/annual_trend.md)
   : OLS temporal trend of an annual series (95% t-interval on the
   slope).
+- [`assert_tract_geoid_coverage()`](https://mufflyt.github.io/mufflyaccess/reference/assert_tract_geoid_coverage.md)
+  : Assert that a tract GEOID join covers every state
 - [`assert_travel_time_eligible()`](https://mufflyt.github.io/mufflyaccess/reference/assert_travel_time_eligible.md)
   : Refuse coordinates that are not fit for routing
 - [`calculate_proportion_ci()`](https://mufflyt.github.io/mufflyaccess/reference/calculate_proportion_ci.md)
@@ -95,6 +97,12 @@
   anchors
 - [`coordinate_fitness`](https://mufflyt.github.io/mufflyaccess/reference/coordinate_fitness.md)
   : Coordinate fitness for travel-time analysis
+- [`ct_tract_crosswalk()`](https://mufflyt.github.io/mufflyaccess/reference/ct_tract_crosswalk.md)
+  : Connecticut 2020 to 2022 census tract GEOID crosswalk
+- [`ct_tract_to_planning_region()`](https://mufflyt.github.io/mufflyaccess/reference/ct_tract_to_planning_region.md)
+  : Convert Connecticut 2020 tract GEOIDs to 2022 planning-region GEOIDs
+- [`ct_tract_vintage_of()`](https://mufflyt.github.io/mufflyaccess/reference/ct_tract_vintage_of.md)
+  : Which Connecticut GEOID scheme a tract GEOID uses
 - [`fingerprint_files()`](https://mufflyt.github.io/mufflyaccess/reference/fingerprint_files.md)
   : SHA-256 fingerprint of the producing source file(s)
 - [`fingerprint_object()`](https://mufflyt.github.io/mufflyaccess/reference/fingerprint_object.md)
