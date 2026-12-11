@@ -2,7 +2,7 @@
 % Please edit documentation in R/urps_projection_ci.R
 \name{urps_projection_ci}
 \alias{urps_projection_ci}
-\title{Parametric-bootstrap confidence intervals for the URPS supply projection}
+\title{Scenario uncertainty range for the URPS supply projection}
 \usage{
 urps_projection_ci(
   project_fn,
@@ -23,12 +23,12 @@ urps_projection_ci(
 the list returned by \code{\link[=urps_ci_param_draw]{urps_ci_param_draw()}}; the function applies the
 perturbations to its recurrence engine as appropriate.}
 
-\item{scenarios}{Character vector of registered scenario ids to bootstrap.
+\item{scenarios}{Character vector of registered scenario ids to run.
 Each must pass \code{\link[=is_urps_scenario]{is_urps_scenario()}}. Default \code{"baseline"}.}
 
 \item{years}{Integer vector of projection years. Default \code{2025:2045}.}
 
-\item{B}{Number of bootstrap replicates. Must be an integer \verb{>= 10}.
+\item{B}{Number of replicates. Must be an integer \verb{>= 10}.
 Default \code{200}.}
 
 \item{seed}{Single integer RNG seed for reproducibility. Default \code{42}.}
@@ -42,8 +42,10 @@ probabilities. Both must be in (0, 1) and \code{probs[1] < probs[2]}. Default
 \code{c(0.025, 0.975)}.}
 }
 \value{
-A \code{data.frame} with one row per \verb{(year, scenario_id)} combination and
-columns:
+A \code{data.frame} with one row per \verb{(year, scenario_id)} combination,
+attributes \code{interval_type} (\code{"scenario uncertainty range (assumed SDs)"})
+and \code{assumed_sd} (named numeric: \code{retirement_sigma_sd}, \code{entrant_cv},
+\code{lfp_intercept_sd}), and columns:
 \describe{
 \item{year}{integer projection year}
 \item{scenario_id}{character scenario identifier}
@@ -55,12 +57,22 @@ replicates (at \code{probs[2]})}
 replicates (at \code{probs[1]}); \code{NA} if all replicate FTE values are \code{NA}}
 \item{upper_fte_95}{upper quantile of \code{supply_clinical_fte} across
 replicates (at \code{probs[2]}); \code{NA} if all replicate FTE values are \code{NA}}
+\item{interval_type}{the label \code{"scenario uncertainty range (assumed SDs)"}}
 }
+The \verb{_95} suffixes are kept for compatibility; they refer to \code{probs}.
 }
 \description{
-Runs \code{B} parametric-bootstrap replicates of a user-supplied URPS
-projection function and returns per-year, per-scenario quantile bounds on
-\code{supply_headcount} and \code{supply_clinical_fte}.
+Runs \code{B} replicates of a user-supplied URPS projection function
+under randomly perturbed inputs and returns per-year, per-scenario quantile
+bounds on \code{supply_headcount} and \code{supply_clinical_fte}.
+
+\strong{This is a scenario/uncertainty range, not a confidence interval.} The
+spread is driven entirely by ASSUMED standard deviations (below) on inputs
+drawn independently; it has no sampling-based coverage guarantee and should
+be reported as "range under assumed input uncertainty". The name keeps
+\code{ci} for compatibility. The result carries \code{interval_type} (column and
+attribute) and the \code{assumed_sd} attribute so the label and assumptions
+travel with the numbers.
 }
 \details{
 \strong{Three uncertainty sources} are modelled as independent normal draws

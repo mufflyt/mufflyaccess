@@ -2,7 +2,7 @@
 % Please edit documentation in R/urps_projection_ci.R
 \name{urps_ci_param_draw}
 \alias{urps_ci_param_draw}
-\title{Draw one perturbed parameter set for a bootstrap replicate}
+\title{Draw one perturbed parameter set for an uncertainty-range replicate}
 \usage{
 urps_ci_param_draw(retirement_sigma_sd = 0.51, entrant_cv = 0.077, seed = NULL)
 }
@@ -21,17 +21,20 @@ A named list with elements:
 \describe{
 \item{retirement_sigma_sd}{the \code{retirement_sigma_sd} argument, passed
 through for traceability}
-\item{retirement_shift}{\code{rnorm(1, 0, retirement_sigma_sd)} — additive
+\item{retirement_shift}{\code{rnorm(1, 0, retirement_sigma_sd)}: additive
 year shift applied to the retirement-curve mu}
-\item{entrant_scale}{\code{rnorm(1, 1, entrant_cv)} — multiplicative scale
-applied to n_entrants}
-\item{lfp_intercept_shift}{\code{rnorm(1, 0, 0.05)} — additive shift to the
+\item{entrant_scale}{\code{max(0, rnorm(1, 1, entrant_cv))}, multiplicative
+scale applied to n_entrants, truncated at 0 because a negative entrant
+count is impossible}
+\item{lfp_intercept_shift}{\code{rnorm(1, 0, 0.05)}: additive shift to the
 LFP logistic intercept}
 }
 }
 \description{
-Samples one set of perturbation parameters from their marginal
-distributions for a single parametric-bootstrap replicate. The returned list
+Samples one set of perturbation parameters from their ASSUMED
+marginal distributions for a single replicate of \code{\link[=urps_projection_ci]{urps_projection_ci()}}.
+The standard deviations are fixed assumptions, not estimates, and the three
+draws are independent. The returned list
 is passed as the \code{param_draw} argument to the user-supplied \code{project_fn} in
 \code{\link[=urps_projection_ci]{urps_projection_ci()}}.
 }

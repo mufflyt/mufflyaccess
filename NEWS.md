@@ -1,3 +1,43 @@
+# mufflyaccess 0.16.0
+
+* **Fix: `mc_weighted_ci()` draws populations on the log scale.** Weights
+  were drawn from `Normal(est, se)` with no lower bound, so small tracts with
+  large ACS margins of error got negative populations and a zero-access share
+  interval could fall below 0% (seen: 9.1%, 95% CI -51.8 to 35.2). Weights are
+  now drawn from a lognormal moment-matched to mean `est` and SD `se`
+  (truncating the normal at 0 was rejected: it biases noisy tracts upward and
+  pushed a 100% boundary point outside its own interval). Tracts with
+  `est = 0` stay at 0. For `stat = "zero"` the interval is asserted to lie in
+  `[0, 100]`. Intervals involving noisy tracts change.
+
+* **Fix: `calculate_two_prop_test()` chooses its test from expected counts and
+  labels it truthfully.** When any expected 2 x 2 cell is below 5 it now runs
+  Fisher's exact test (`method = "Fisher exact"`) instead of a chi-squared
+  test that warned and was ignored (0/30 vs 4/30 gave p 0.12 with a warning;
+  Fisher gives 0.11). Otherwise `method` is
+  `"chi-squared with continuity correction"` (previously `"prop.test"`,
+  described as a "z-test"). Zero-total groups now return
+  `"insufficient_data"` (that branch was unreachable behind the n guard).
+  Counts are validated (single, non-negative, `x <= n`). The `n >= 30` guard
+  is unchanged. Callers matching `method == "prop.test"` must update.
+
+* **Relabel: `urps_projection_ci()` returns a scenario uncertainty range, not
+  a confidence interval.** Its spread comes from fixed, assumed SDs on three
+  independently drawn inputs, so it was mislabeled as a parametric-bootstrap
+  CI. The output gains an `interval_type` column and attribute
+  (`"scenario uncertainty range (assumed SDs)"`) and an `assumed_sd`
+  attribute; function and column names are unchanged for compatibility.
+  `urps_ci_param_draw()` truncates `entrant_scale` at 0.
+  `URPS_PROJECTION_CI_VERSION` is now `"0.2.0"`.
+
+* **New: `acs_year_of(convention = c("end", "middle"))`.** `"middle"` assigns
+  each ACS 5-year estimate to the middle year of its window (study year `Y`
+  uses the release ending `Y + 2`). The default `"end"` is unchanged.
+
+* **New: `p_adjust_family()`** adjusts p-values within each declared family
+  (default Holm) and returns the adjusted p and family size per row; `NA`
+  family labels are an error.
+
 # mufflyaccess 0.15.0
 
 * **New: spatial-access methods** (`sf` is a new Suggests; only

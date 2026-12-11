@@ -81,14 +81,31 @@ rurality_from_ruca <- function(code) {
 tract_vintage_of <- function(year) ifelse(as.integer(year) >= 2020L, 2020L, 2010L)
 
 #' ACS 5-year data year for a study year (clamped to the 2013-2022 window).
+#'
+#' An ACS 5-year release labelled with end year `E` pools the survey years
+#' `E - 4` to `E`. Two conventions decide which release a study year uses:
+#' \describe{
+#'   \item{`"end"` (default)}{the study year is the release END year, so study
+#'     year `Y` uses the release ending in `Y` (2014-2018 for 2018).}
+#'   \item{`"middle"`}{the study year is the MIDDLE year of the 5-year window
+#'     (the convention used in Kyle Walker's tidycensus guidance), so study year
+#'     `Y` uses the release ending in `Y + 2` (2016-2020 for 2018).}
+#' }
+#' Either way the result is clamped to the available `[2013, 2022]` releases.
 #' @param year integer-coercible study year(s).
+#' @param convention `"end"` (default, unchanged behaviour) or `"middle"`.
 #' @return integer ACS data end-year(s), clamped to `[2013, 2022]`.
 #' @family accessibility-disparity statistics
 #' @seealso [tract_vintage_of()]
 #' @examples
 #' acs_year_of(c(2011, 2018, 2025)) # 2013, 2018, 2022  (clamped to the window)
+#' acs_year_of(c(2011, 2018, 2025), "middle") # 2013, 2020, 2022
 #' @export
-acs_year_of <- function(year) pmax(pmin(as.integer(year), 2022L), 2013L)
+acs_year_of <- function(year, convention = c("end", "middle")) {
+  convention <- match.arg(convention)
+  offset <- if (convention == "middle") 2L else 0L
+  pmax(pmin(as.integer(year) + offset, 2022L), 2013L)
+}
 
 #' Canonical ACS female-population variable codes
 #'
@@ -122,7 +139,17 @@ RACE_FEMALE_VARS <- c(
 )
 
 #' Monte-Carlo CI for a population-weighted accessibility statistic.
-#' Redraws weights ~ Normal(est, se) B times (unbiased: point estimate lies inside its interval).
+#' Redraws each weight B times from a lognormal with mean `est` and standard
+#' deviation `se` (moment-matched: `sdlog = sqrt(log(1 + (se/est)^2))`,
+#' `meanlog = log(est) - sdlog^2 / 2`). A population cannot be negative; the
+#' former Normal(est, se) draw gave small tracts with large ACS margins of
+#' error negative weights and a zero-access share interval below 0%. The log
+#' scale was chosen over truncating a normal at 0 because it keeps each
+#' weight's mean at `est` (truncation biases noisy tracts upward) and treats
+#' an estimate of exactly 0 as 0 (the ACS reports a positive MOE for zero
+#' estimates), so a boundary point such as a 100% zero-access share stays
+#' inside its interval. For `stat = "zero"` the interval is asserted to lie
+#' within `[0, 100]`.
 #' @param access numeric accessibility values.
 #' @param est numeric weight estimates.
 #' @param se numeric weight standard errors (ACS MOE / z90).
@@ -156,8 +183,17 @@ mc_weighted_ci <- function(access, est, se, stat = c("mean", "zero"),
   # argument's job; corrupting ambient RNG state is not.
   withr::local_seed(seed)
   n <- length(est)
-  draws <- vapply(seq_len(B), function(b) f(access, stats::rnorm(n, est, se)), numeric(1))
+  pos <- est > 0
+  sdlog <- ifelse(pos, sqrt(log1p((se / ifelse(pos, est, 1))^2)), 0)
+  meanlog <- ifelse(pos, log(ifelse(pos, est, 1)) - sdlog^2 / 2, 0)
+  draws <- vapply(seq_len(B), function(b) f(access, ifelse(pos, stats::rlnorm(n, meanlog, sdlog), 0)), numeric(1))
   q <- stats::quantile(draws, probs, na.rm = TRUE)
+  if (stat == "zero") {
+    stopifnot(
+      "[mc_weighted_ci] zero-access share interval outside [0, 100]" =
+        all(q >= -1e-8 & q <= 100 + 1e-8, na.rm = TRUE)
+    )
+  }
   c(point = point, lo = unname(q[1]), hi = unname(q[2]))
 }
 

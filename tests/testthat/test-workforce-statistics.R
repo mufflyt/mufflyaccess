@@ -36,7 +36,7 @@ test_that("small samples are refused in the RESULT, not just warned about", {
   expect_false(r$significant)
   expect_match(r$note, "too small")
 
-  expect_identical(calculate_two_prop_test(12, 40, 20, 60)$method, "prop.test")
+  expect_identical(calculate_two_prop_test(12, 40, 20, 60)$method, "chi-squared with continuity correction")
 })
 
 test_that("rural-metro bundles rate, interval and test together", {

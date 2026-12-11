@@ -50,6 +50,7 @@ mc_weighted_ci
 MOE90_TO_CI95_FACTOR
 NON_CONTIGUOUS_CODES
 NON_CONTIGUOUS_FIPS
+p_adjust_family
 pfd_prevalence
 pfd_prevalence_acs_bands
 PRIMARY_ACCESS_BAND_MIN

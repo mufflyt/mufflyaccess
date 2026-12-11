@@ -1,20 +1,22 @@
 # ==============================================================================
-# Parametric-bootstrap confidence intervals for the URPS workforce supply
-# projection.
+# Scenario uncertainty ranges for the URPS workforce supply projection.
+# These are NOT confidence intervals: the spread comes from ASSUMED standard
+# deviations on three inputs drawn independently, not from sampling error in
+# data. Function names keep "ci" for compatibility with existing callers.
 #
 # mufflyaccess owns the DEFINITION of the uncertainty model: the parameter-
 # sampling distribution (retirement timing, entrant count, LFP intercept) and
-# the bootstrap aggregation contract. cliff (or any downstream consumer) owns
+# the replicate aggregation contract. cliff (or any downstream consumer) owns
 # the APPLICATION: supplying the projection function that applies the sampled
 # perturbations through its recurrence engine.
 #
 # Three independent uncertainty sources (HWMM convention):
-#   1. Retirement timing  — normal shift to mu (sd = 0.51 yr → ±1 yr at 95%)
-#   2. Entrant count      — multiplicative normal scale (cv = 0.077 → ±15% at 95%)
-#   3. LFP intercept      — additive normal shift (sd = 0.05)
+#   1. Retirement timing : normal shift to mu (sd = 0.51 yr → ±1 yr at 95%)
+#   2. Entrant count     : multiplicative normal scale (cv = 0.077 → ±15% at 95%)
+#   3. LFP intercept     : additive normal shift (sd = 0.05)
 # ==============================================================================
 
-URPS_PROJECTION_CI_VERSION <- "0.1.0"
+URPS_PROJECTION_CI_VERSION <- "0.2.0"
 
 local({
   stopifnot(
@@ -25,8 +27,8 @@ local({
 
 #' Version of the URPS projection CI module
 #'
-#' @description Semantic version of the parametric-bootstrap confidence interval
-#'   module. Bump when the uncertainty model (parameter distributions or
+#' @description Semantic version of the scenario uncertainty-range module.
+#'   Bump when the uncertainty model (parameter distributions or
 #'   aggregation contract) changes.
 #' @format Length-1 character string (e.g. `"0.1.0"`).
 #' @seealso [urps_ci_param_draw()], [urps_projection_ci()]
@@ -36,10 +38,12 @@ local({
 #' @export
 URPS_PROJECTION_CI_VERSION
 
-#' Draw one perturbed parameter set for a bootstrap replicate
+#' Draw one perturbed parameter set for an uncertainty-range replicate
 #'
-#' @description Samples one set of perturbation parameters from their marginal
-#'   distributions for a single parametric-bootstrap replicate. The returned list
+#' @description Samples one set of perturbation parameters from their ASSUMED
+#'   marginal distributions for a single replicate of [urps_projection_ci()].
+#'   The standard deviations are fixed assumptions, not estimates, and the three
+#'   draws are independent. The returned list
 #'   is passed as the `param_draw` argument to the user-supplied `project_fn` in
 #'   [urps_projection_ci()].
 #'
@@ -53,11 +57,12 @@ URPS_PROJECTION_CI_VERSION
 #'   \describe{
 #'     \item{retirement_sigma_sd}{the `retirement_sigma_sd` argument, passed
 #'       through for traceability}
-#'     \item{retirement_shift}{`rnorm(1, 0, retirement_sigma_sd)` — additive
+#'     \item{retirement_shift}{`rnorm(1, 0, retirement_sigma_sd)`: additive
 #'       year shift applied to the retirement-curve mu}
-#'     \item{entrant_scale}{`rnorm(1, 1, entrant_cv)` — multiplicative scale
-#'       applied to n_entrants}
-#'     \item{lfp_intercept_shift}{`rnorm(1, 0, 0.05)` — additive shift to the
+#'     \item{entrant_scale}{`max(0, rnorm(1, 1, entrant_cv))`, multiplicative
+#'       scale applied to n_entrants, truncated at 0 because a negative entrant
+#'       count is impossible}
+#'     \item{lfp_intercept_shift}{`rnorm(1, 0, 0.05)`: additive shift to the
 #'       LFP logistic intercept}
 #'   }
 #' @seealso [urps_projection_ci()], [urps_retirement_params()],
@@ -91,16 +96,24 @@ urps_ci_param_draw <- function(retirement_sigma_sd = 0.51,
   list(
     retirement_sigma_sd  = retirement_sigma_sd,
     retirement_shift     = stats::rnorm(1L, 0, retirement_sigma_sd),
-    entrant_scale        = stats::rnorm(1L, 1, entrant_cv),
+    entrant_scale        = max(0, stats::rnorm(1L, 1, entrant_cv)),
     lfp_intercept_shift  = stats::rnorm(1L, 0, 0.05)
   )
 }
 
-#' Parametric-bootstrap confidence intervals for the URPS supply projection
+#' Scenario uncertainty range for the URPS supply projection
 #'
-#' @description Runs `B` parametric-bootstrap replicates of a user-supplied URPS
-#'   projection function and returns per-year, per-scenario quantile bounds on
-#'   `supply_headcount` and `supply_clinical_fte`.
+#' @description Runs `B` replicates of a user-supplied URPS projection function
+#'   under randomly perturbed inputs and returns per-year, per-scenario quantile
+#'   bounds on `supply_headcount` and `supply_clinical_fte`.
+#'
+#'   **This is a scenario/uncertainty range, not a confidence interval.** The
+#'   spread is driven entirely by ASSUMED standard deviations (below) on inputs
+#'   drawn independently; it has no sampling-based coverage guarantee and should
+#'   be reported as "range under assumed input uncertainty". The name keeps
+#'   `ci` for compatibility. The result carries `interval_type` (column and
+#'   attribute) and the `assumed_sd` attribute so the label and assumptions
+#'   travel with the numbers.
 #'
 #' @details **Three uncertainty sources** are modelled as independent normal draws
 #'   applied per replicate (HWMM uncertainty modelling convention):
@@ -129,10 +142,10 @@ urps_ci_param_draw <- function(retirement_sigma_sd = 0.51,
 #'   `supply_clinical_fte` (numeric, may be `NA`). The `param_draw` argument is
 #'   the list returned by [urps_ci_param_draw()]; the function applies the
 #'   perturbations to its recurrence engine as appropriate.
-#' @param scenarios Character vector of registered scenario ids to bootstrap.
+#' @param scenarios Character vector of registered scenario ids to run.
 #'   Each must pass [is_urps_scenario()]. Default `"baseline"`.
 #' @param years Integer vector of projection years. Default `2025:2045`.
-#' @param B Number of bootstrap replicates. Must be an integer `>= 10`.
+#' @param B Number of replicates. Must be an integer `>= 10`.
 #'   Default `200`.
 #' @param seed Single integer RNG seed for reproducibility. Default `42`.
 #' @param retirement_sigma_sd Passed to [urps_ci_param_draw()]. Default `0.51`.
@@ -140,8 +153,10 @@ urps_ci_param_draw <- function(retirement_sigma_sd = 0.51,
 #' @param probs Length-2 numeric giving the lower and upper quantile
 #'   probabilities. Both must be in (0, 1) and `probs[1] < probs[2]`. Default
 #'   `c(0.025, 0.975)`.
-#' @return A `data.frame` with one row per `(year, scenario_id)` combination and
-#'   columns:
+#' @return A `data.frame` with one row per `(year, scenario_id)` combination,
+#'   attributes `interval_type` (`"scenario uncertainty range (assumed SDs)"`)
+#'   and `assumed_sd` (named numeric: `retirement_sigma_sd`, `entrant_cv`,
+#'   `lfp_intercept_sd`), and columns:
 #'   \describe{
 #'     \item{year}{integer projection year}
 #'     \item{scenario_id}{character scenario identifier}
@@ -153,7 +168,9 @@ urps_ci_param_draw <- function(retirement_sigma_sd = 0.51,
 #'       replicates (at `probs[1]`); `NA` if all replicate FTE values are `NA`}
 #'     \item{upper_fte_95}{upper quantile of `supply_clinical_fte` across
 #'       replicates (at `probs[2]`); `NA` if all replicate FTE values are `NA`}
+#'     \item{interval_type}{the label `"scenario uncertainty range (assumed SDs)"`}
 #'   }
+#'   The `_95` suffixes are kept for compatibility; they refer to `probs`.
 #' @seealso [urps_ci_param_draw()], [urps_projection_schema()]
 #' @family URPS projection CI
 #' @examples
@@ -200,7 +217,7 @@ urps_projection_ci <- function(project_fn,
   )
   B <- as.integer(B)
   seed <- as.integer(seed)
-  # local_seed, not set.seed: see mc_weighted_ci() -- B bootstrap replicates
+  # local_seed, not set.seed: see mc_weighted_ci() -- B replicates
   # must stay reproducible without hijacking the caller's RNG state.
   withr::local_seed(seed)
 
@@ -272,8 +289,17 @@ urps_projection_ci <- function(project_fn,
       upper_headcount_95  = hc_q[[2L]],
       lower_fte_95        = fte_q[[1L]],
       upper_fte_95        = fte_q[[2L]],
+      interval_type       = URPS_INTERVAL_TYPE,
       stringsAsFactors    = FALSE
     )
   }
-  do.call(rbind, out_rows)
+  out <- do.call(rbind, out_rows)
+  attr(out, "interval_type") <- URPS_INTERVAL_TYPE
+  attr(out, "assumed_sd") <- c(
+    retirement_sigma_sd = retirement_sigma_sd, entrant_cv = entrant_cv,
+    lfp_intercept_sd = 0.05
+  )
+  out
 }
+
+URPS_INTERVAL_TYPE <- "scenario uncertainty range (assumed SDs)"
