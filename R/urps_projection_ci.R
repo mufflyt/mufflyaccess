@@ -25,19 +25,6 @@ local({
   )
 })
 
-#' Version of the URPS projection CI module
-#'
-#' @description Semantic version of the scenario uncertainty-range module.
-#'   Bump when the uncertainty model (parameter distributions or
-#'   aggregation contract) changes.
-#' @format Length-1 character string (e.g. `"0.1.0"`).
-#' @seealso [urps_ci_param_draw()], [urps_projection_ci()]
-#' @family URPS projection CI
-#' @examples
-#' URPS_PROJECTION_CI_VERSION
-#' @export
-URPS_PROJECTION_CI_VERSION
-
 #' Draw one perturbed parameter set for an uncertainty-range replicate
 #'
 #' @description Samples one set of perturbation parameters from their ASSUMED

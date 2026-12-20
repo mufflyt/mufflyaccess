@@ -1,22 +1,45 @@
 #!/usr/bin/env python3
-"""Static QA for the mufflyaccess R package -- reproduces the CI quality gates
-that do not require an R runtime, for a fast local check before pushing.
+"""Static QA for the mufflyaccess R package -- a fast, R-independent preflight.
 
-It does NOT replace CI (which additionally runs testthat, R CMD check, lintr,
-spelling via hunspell, roxygen2 regeneration and pkgdown -- all of which need
-R). It reproduces the text-analysis gates faithfully and gives structural
-equivalents for the doc-sync gates:
+Runs in well under 100 ms and reproduces the cheap CI quality gates WITHOUT an
+R toolchain, so a contributor (or a container) without R can catch obvious
+breakage before pushing into the ~45-minute CI matrix. It does NOT replace CI.
 
-  * deps-declared   faithful: every pkg:: / library() in R/ + tests/ is declared
-                    in DESCRIPTION (mirrors .github/workflows/ci.yml deps-declared)
-  * api-surface     faithful: tests/testthat/api-surface.txt == NAMESPACE exports,
-                    de-duplicated, and in the file's collation
-  * docs-in-sync    structural: @export tags reconcile with NAMESPACE exports
-                    (a true check needs roxygen2::roxygenise())
-  * man-coverage    every export has a man/*.Rd \\alias; no duplicate aliases
-  * hygiene         no TODO/FIXME/XXX markers left in R/
+VALIDATED SCOPE (measured 2026-12-20; the checks are exercised by the companion
+regression suite tools/test_qa_static.py). Two checks SUPPLEMENT CI -- they
+catch a defect class no CI job does; three MIRROR a CI job and exist here only
+for speed and for running without R:
 
-Exit status is non-zero if any FAIL-level finding is present.
+  SUPPLEMENTS CI
+  * docs-in-sync  flags an @export whose object never reaches NAMESPACE -- e.g.
+                  an @export on a bare symbol, which roxygen silently skips.
+                  CI's docs-in-sync only diffs roxygenise() output, so a skipped
+                  block leaves no diff and CI stays green; this surfaces it.
+                  STRUCTURAL: it reads @export tags by regex, it does not run
+                  roxygen, so it detects the bare-symbol / not-in-NAMESPACE
+                  class, not every way roxygen can drop an export.
+  * hygiene       TODO/FIXME/XXX/HACK markers in R/ (no CI job covers these).
+
+  MIRRORS CI (redundant with a CI job; kept for the no-R preflight)
+  * deps-declared every pkg:: / library() in R/ + tests/ is declared in
+                  DESCRIPTION. Mirrors the ci.yml deps-declared job's exact
+                  algorithm -- including its one KNOWN FALSE POSITIVE: a pkg::
+                  inside a STRING LITERAL is flagged, because this and CI both
+                  match by regex, not by parsing R. Comments are ignored.
+                  (R package names have no underscores, matching [A-Za-z0-9.].)
+  * api-surface   tests/testthat/api-surface.txt == NAMESPACE exports,
+                  de-duplicated and in the file's collation. Mirrors
+                  tests/testthat/test-api-surface.R in the CI test suite.
+  * man-coverage  every export has a man/*.Rd \\alias; no duplicate aliases.
+                  Mirrors what R CMD check (CI `check`, error-on=warning)
+                  reports as undocumented / duplicated objects.
+
+CANNOT run without R -- left entirely to CI: the testthat suite, R CMD check,
+lintr, spelling (hunspell), byte-identical roxygenise() regeneration, pkgdown,
+and the coverage floor.
+
+Exit status is non-zero only if a FAIL-level finding is present (WARN and info
+do not fail the run).
 
 Usage:  python3 tools/qa_static.py        # from the repo root, or anywhere
 """

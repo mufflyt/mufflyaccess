@@ -32,19 +32,6 @@ local({
   )
 })
 
-#' URPS geographic state allocation module version
-#'
-#' Semantic version of the URPS state allocation module. Version 0.1.0 is a
-#' pre-data skeleton using population-weighted placeholder weights; it will be
-#' replaced when ABOG state-level roster data are available.
-#'
-#' @format Character scalar.
-#' @family urps geography
-#' @examples
-#' URPS_STATE_ALLOC_VERSION # "0.1.0"
-#' @export
-URPS_STATE_ALLOC_VERSION
-
 #' ACS 2016-2020 CONUS female population by state
 #'
 #' Returns a data frame of contiguous-US female population by state derived
