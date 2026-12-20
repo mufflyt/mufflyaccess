@@ -18,7 +18,13 @@ for speed and for running without R:
                   STRUCTURAL: it reads @export tags by regex, it does not run
                   roxygen, so it detects the bare-symbol / not-in-NAMESPACE
                   class, not every way roxygen can drop an export.
-  * hygiene       TODO/FIXME/XXX/HACK markers in R/ (no CI job covers these).
+                  FAIL-level (gates): this is the one check with proven value
+                  beyond CI, so the static-preflight CI job (ci.yml) enforces
+                  it. Evidence: two @export'd version constants entered in
+                  48483db (2026-08-09) absent from NAMESPACE and survived on
+                  green main until 2026-12-20 -- ~4 months CI never caught.
+  * hygiene       TODO/FIXME/XXX/HACK markers in R/ (WARN, no CI job covers
+                  these). Advisory only -- does not gate.
 
   MIRRORS CI (redundant with a CI job; kept for the no-R preflight)
   * deps-declared every pkg:: / library() in R/ + tests/ is declared in
@@ -157,7 +163,7 @@ for f in glob.glob("R/**/*.R", recursive=True):
 tag_only = sorted(n for n in export_tagged if n not in ns_exports and n not in ns_s3)
 if tag_only:
     locs = "; ".join(f"{n} ({export_tagged[n]})" for n in tag_only)
-    add("WARN", "docs-in-sync",
+    add("FAIL", "docs-in-sync",
         "@export documented but NOT in NAMESPACE -- the object is silently "
         "unexported (roxygen won't export a bare-symbol block, or @keywords "
         "internal on the assignment overrode it; use a \"name\" string literal "

@@ -132,7 +132,8 @@ def main():
     # D5 docs-in-sync: new bare-symbol @export (mirrors the real defect) -------
     case("D5 docs-in-sync (@export not exported)",
          lambda fx: append(fx, RFILE, "\n#' @export\nzzz_fake_reg_const\n"),
-         lambda c, o: (has(o, "WARN", "docs-in-sync", "zzz_fake_reg_const"), "detected"))
+         lambda c, o: (c == 1 and has(o, "FAIL", "docs-in-sync", "zzz_fake_reg_const"),
+                       "detected + gates"))
 
     # D6 man-coverage: export loses its man alias ------------------------------
     def drop_man(fx):
