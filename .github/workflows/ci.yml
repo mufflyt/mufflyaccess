@@ -63,6 +63,32 @@ env:
   R_KEEP_PKG_SOURCE: yes
 
 jobs:
+  # ----------------------------------------------------- static preflight ---
+  # Fast, R-independent gate (tools/qa_static.py), runs in well under a second
+  # before the ~45-minute R matrix. It mirrors the cheap gates (deps-declared,
+  # api-surface, man-coverage) for a quick first signal, but its REASON to gate
+  # is the one defect class CI cannot see on its own: an @export whose object
+  # never reaches NAMESPACE (e.g. an @export on a bare symbol, which roxygen
+  # silently skips). CI's docs-in-sync only diffs roxygenise() output, so a
+  # skipped block leaves no diff and CI stays green.
+  #
+  # RULE 5 (blocking only once baseline is clean): this gate's baseline is
+  # clean -- `python3 tools/qa_static.py` is 0 FAIL on this tree. It is clean
+  # because two @export'd version constants that entered in 48483db
+  # (2026-08-09), absent from NAMESPACE, survived on green main until
+  # 2026-12-20 (~4 months) -- exactly the class this gate now blocks. The
+  # regression suite proves the gate still detects its 8 defect classes.
+  static-preflight:
+    name: static preflight (no R)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Self-test the gate (regression suite)
+        run: python3 tools/test_qa_static.py
+      - name: Static QA gate
+        run: python3 tools/qa_static.py
+
   # ---------------------------------------------------------------- check ---
   # The contract job: R CMD check across the platform/version matrix a package
   # consumed by three repos should survive. error-on: warning, because a NOTE is
