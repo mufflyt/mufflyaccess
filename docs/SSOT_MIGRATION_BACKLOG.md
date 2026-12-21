@@ -4,8 +4,12 @@ Tracked backlog for replacing hand-rolled code in the three SSOT consumer
 repositories (`isochrones`, `cliff`, `twostep`) with calls to the shared
 `mufflyaccess` package, **without** altering validated scientific methodology.
 
-- **Audited against:** `mufflyaccess` `main` @ v0.17.0 (all consumers pin
-  `Remotes: mufflyt/mufflyaccess` with no ref, i.e. they install `main` HEAD).
+- **Audited against:** `mufflyaccess` v0.17.0 at commit
+  `378476de51e2db996dc6f8feb8765c0e37f1f35a` (`main` HEAD at audit time).
+  NOTE: the consumers' `Remotes: mufflyt/mufflyaccess` entry carries **no commit
+  or tag ref**, so this is **not an immutable pin** — each build installs
+  whatever `main` HEAD is at that time. Re-verify equality if `main` has
+  advanced past the commit above.
 - **Audit date:** 2026-12-21.
 - **Method:** per-repo static sweep matching each consumer's code against the 141
   exported symbols on *behavior*, not name. Every consumer already `Imports:`
@@ -25,8 +29,10 @@ listed here precisely so they are not swept in by a well-meaning cleanup.
 
 ## Acceptance requirements (apply to every migration PR)
 
-1. Verify each replacement against the **currently pinned** `mufflyaccess`
-   version (the installed `main` HEAD), not a remembered value.
+1. Verify each replacement against the version consumers actually **install** —
+   `main` HEAD at build time. The `Remotes` entry has no commit/tag ref, so
+   there is no immutable pin; audited at commit `378476d` (v0.17.0), and
+   equality must be re-checked if `main` has advanced.
 2. Confirm exact equality of **values, types, ordering, names, and dimensions**.
 3. Verify the symbol is **exported** (present in `NAMESPACE`).
 4. **Preserve** existing dependency versions and lockfiles — no version bumps.
@@ -53,7 +59,8 @@ listed here precisely so they are not swept in by a well-meaning cleanup.
 
 ### twostep (priority 1) — *in progress*
 
-All exact matches (value + order + name) against v0.17.0; symbols all exported.
+All exact matches (value + order + name) against v0.17.0 @ `378476d`; symbols
+all exported.
 
 - **`CONUS_STATE_FIPS`** — `conus()/conus_states()` helpers that hardcode
   `sprintf("%02d", c(1,4:6,8:13,16:42,44:51,53:56))` in 10 scripts:
@@ -179,4 +186,5 @@ provenance; ZIP/ZCTA padding (not Census GEOIDs); synthetic-NPI fixtures; z-scor
 
 | Date | Repo | Phase | PR | State |
 |------|------|:-----:|----|-------|
-| 2026-12-21 | twostep | 1 | mufflyt/twostep#21 | auto-merge off, pending review |
+| 2026-12-21 | twostep | 1 | mufflyt/twostep#21 | **merged** (squash `038f2b5`) |
+| 2026-12-21 | cliff | 2 | _(constants; opening next)_ | auto-merge off |
