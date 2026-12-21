@@ -179,4 +179,4 @@ provenance; ZIP/ZCTA padding (not Census GEOIDs); synthetic-NPI fixtures; z-scor
 
 | Date | Repo | Phase | PR | State |
 |------|------|:-----:|----|-------|
-| 2026-12-21 | twostep | 1 | _(constants; opened separately)_ | auto-merge off, pending review |
+| 2026-12-21 | twostep | 1 | mufflyt/twostep#21 | auto-merge off, pending review |
