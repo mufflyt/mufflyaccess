@@ -57,7 +57,7 @@ listed here precisely so they are not swept in by a well-meaning cleanup.
 | cliff | 2 | Geographic + CI constants |
 | isochrones | 3 | Geographic constants, contour bands, MOE constants |
 
-### twostep (priority 1) — *in progress*
+### twostep (priority 1) — *merged (mufflyt/twostep#21, squash `038f2b5`)*
 
 All exact matches (value + order + name) against v0.17.0 @ `378476d`; symbols
 all exported.
@@ -91,13 +91,26 @@ so almost certainly order-immaterial — but `fetch_tract_geometry.R` rbinds in
 input order into a cached artifact, so confirm no downstream row-order / hash /
 fixture dependence before swapping.
 
-### cliff (priority 2)
+### cliff (priority 2) — *merged (mufflyt/cliff#75, squash `0e13b4b`)*
 
-- **`NON_CONTIGUOUS_FIPS`** — `R/conus.R:19`
-  `CONUS_EXCLUDE_FIPS <- c("02","15","72","60","66","69","78")` (same 7-set;
-  order differs but used only via `%in%`). Keep the `is_conus_fips`/`in_conus_bbox`
-  helpers local.
-- **`CI_Z95` (1.96)** — `R/workforce_constants.R:112` (`WORKFORCE_CI_Z95 <- 1.96`);
+- **`NON_CONTIGUOUS_FIPS`** — `R/conus.R:19` ✅ **done** —
+  `CONUS_EXCLUDE_FIPS <- mufflyaccess::NON_CONTIGUOUS_FIPS`. The two vectors are
+  **set-equivalent, not byte-identical**: element ordering differs
+  (`02,15,72,60,66,69,78` vs the SSOT's `02,15,60,66,69,72,78`). Verified
+  order-immaterial for all current cliff consumers — the constant is used only
+  via `%in%` (`is_conus_fips`) and set-membership / `setequal` assertions, never
+  positional indexing — so the substitution is behavior-preserving today. The
+  retained `stopifnot()` block (7 two-digit codes incl. 02/15, no dupes) doubles
+  as a load-time equivalence guard; `is_conus_fips`/`in_conus_bbox` helpers kept
+  local.
+- **`CI_Z95` (1.96)** — `R/workforce_constants.R:112` ✅ **done** —
+  `WORKFORCE_CI_Z95 <- mufflyaccess::CI_Z95` (imported value is identical to the
+  bare double `1.96`; retained `stopifnot` asserts `== round(qnorm(0.975), 2)`).
+  The `code/01`–`code/03` literals were intentionally left untouched (legacy /
+  the deliberate 1.645 90% CI); the SSOT guard tests scope the bare-1.96 ban to
+  `scripts/` only. The original pre-substitution bullet below is retained for
+  provenance:
+  <br>_(orig.)_ `WORKFORCE_CI_Z95 <- 1.96`;
   bare literals at `code/01_consolidate_workforce_data.R:179-180`,
   `code/02_create_figures.R:78-79`; **`ACS_MOE_Z90` (1.645)** at
   `code/03_create_abstract_figure.R:87-88`.
@@ -187,4 +200,11 @@ provenance; ZIP/ZCTA padding (not Census GEOIDs); synthetic-NPI fixtures; z-scor
 | Date | Repo | Phase | PR | State |
 |------|------|:-----:|----|-------|
 | 2026-12-21 | twostep | 1 | mufflyt/twostep#21 | **merged** (squash `038f2b5`) |
-| 2026-12-21 | cliff | 2 | _(constants; opening next)_ | auto-merge off |
+| 2026-12-21 | cliff | 1 | mufflyt/cliff#75 | **merged** (squash `0e13b4b`) |
+| 2026-12-21 | isochrones | 1 | _(not started — on hold pending coordination)_ | — |
+
+**Phase 1 status:** twostep ✅ merged · cliff ✅ merged · isochrones ⏸ on hold
+(active production / identity-adjudication / infra investigations in that repo;
+no branches, file changes, or PRs without explicit authorization — read-only
+inventory only). Phase 2 (shared functions) remains gated on completion of all
+three Phase 1 constants migrations.
